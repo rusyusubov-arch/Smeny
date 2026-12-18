@@ -12,7 +12,7 @@ body{margin:0;padding:12px 12px 84px;background:var(--bg);color:var(--txt)}
 .nav{border:1px solid var(--brd);background:var(--sec);border-radius:10px;width:36px;height:36px;font-size:18px}
 .st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .st div,.ot-bar div{background:var(--bg);padding:8px 4px;border-radius:10px}
-.st b,.ot-bar b{display:block;font-size:16px}.st span,.ot-bar span{font-size:11px;color:var(--mut)}
+.st b,.ot-bar b{display:block;font-size:15px}.st span,.ot-bar span{font-size:11px;color:var(--mut)}
 .ot-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;margin-top:6px}
 .wk,.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .wk{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
@@ -37,10 +37,13 @@ body{margin:0;padding:12px 12px 84px;background:var(--bg);color:var(--txt)}
 .bg.on{display:flex}.md{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:90vh;overflow-y:auto}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .op div{padding:11px;border-radius:10px;border:1px solid var(--brd);text-align:center;font-weight:600}
-.ot-sub{display:none;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;padding:8px;background:var(--sec);border-radius:12px}
+.ot-sub{display:none;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;padding:8px;background:var(--sec);border-radius:12px}
 .ot-sub.on{display:grid}
-.ot-btn{padding:10px 4px;border-radius:8px;border:0;background:#fff;color:#3730a3;font-weight:700;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ot-btn{grid-column:span 2;padding:8px 4px;border-radius:8px;border:0;background:#fff;color:#3730a3;font-weight:700;font-size:13px;line-height:1.25;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ot-btn span{display:block;font-size:10px;font-weight:600;opacity:.85;margin-top:1px}
+.ot-btn.w3{grid-column:span 3}
 .ot-btn.act{background:#3730a3;color:#fff}
+.ot-btn.del{grid-column:span 6;background:#fee2e2;color:#b91c1c;padding:10px 4px;margin-top:2px}
 input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sec);margin:6px 0 10px;font-size:14px}
 .cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:var(--sec);border-radius:10px;margin:6px 0}
 .ch{padding:6px 9px;border-radius:7px;border:0;font-size:12px;font-weight:700}
@@ -60,8 +63,8 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
     <div><b id="sT">0</b><span>Всего</span></div>
   </div>
   <div class="ot-bar">
-    <div><b id="sOH" style="color:#3730a3">0 ч</b><span>Переработка</span></div>
-    <div><b id="sOP" style="color:#15803d">0 ₽</b><span>Доход за перераб.</span></div>
+    <div><b id="sOH" style="color:#3730a3">0 ч (0 ДДО)</b><span>Усиления</span></div>
+    <div><b id="sOP" style="color:#15803d">0 ₽</b><span>Доход за усиления</span></div>
   </div>
 </div>
 
@@ -81,14 +84,15 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
     <div class="cO" data-t="O">Отсыпной</div>
     <div class="cV" data-t="V">Выходной</div>
     <div class="cU" data-t="U">Отпуск</div>
-    <div class="cOT" id="otToggle" style="grid-column:span 2">Переработка ▾</div>
+    <div class="cOT" id="otToggle" style="grid-column:span 2">Усиления ▾</div>
   </div>
   <div class="ot-sub" id="otSub">
-    <button class="ot-btn" data-ot="8">8 ч</button>
-    <button class="ot-btn" data-ot="12">12 ч</button>
-    <button class="ot-btn" data-ot="16">16 ч</button>
-    <button class="ot-btn" data-ot="24">24 ч</button>
-    <button class="ot-btn" data-ot="0" style="grid-column:span 4;background:#fee2e2;color:#b91c1c;margin-top:2px">Убрать переработку</button>
+    <button class="ot-btn" data-ot="8">8 ч<span>1 ДДО</span></button>
+    <button class="ot-btn" data-ot="12">12 ч<span>1.5 ДДО</span></button>
+    <button class="ot-btn" data-ot="16">16 ч<span>2 ДДО</span></button>
+    <button class="ot-btn w3" data-ot="20">20 ч<span>2.5 ДДО</span></button>
+    <button class="ot-btn w3" data-ot="24">24 ч<span>3 ДДО</span></button>
+    <button class="ot-btn del" data-ot="0">Убрать усиление</button>
   </div>
   <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div>
   <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
@@ -110,7 +114,7 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
   <input type="date" id="sd">
   <span class="lbl">3. Период заполнения:</span>
   <select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select>
-  <span class="lbl">4. Ставка переработки за 1 час (₽) (8 ч = 1600 ₽ → 200 ₽/ч):</span>
+  <span class="lbl">4. Ставка усиления за 1 час (₽) (1 ДДО = 8 ч = 1600 ₽ → 200 ₽/ч):</span>
   <input type="number" id="rt" value="200">
   <div class="row">
     <button class="bt s" onclick="cm('m2')">Отмена</button>
@@ -155,7 +159,7 @@ function applyVacRange(k1,k2){
     check.setDate(check.getDate()+1);
   }
 
-  if(hasBusy&&!confirm('На выбранные даты уже стоят смены или переработки. Заменить их на отпуск?')){
+  if(hasBusy&&!confirm('На выбранные даты уже стоят смены или усиления. Заменить их на отпуск?')){
     setVacMode(false);
     return;
   }
@@ -203,8 +207,9 @@ function rn(){
     };
     gr.appendChild(c);
   }
+  const ddo=Number((oh/8).toFixed(2));
   sD.textContent=d1;sN.textContent=d2;sS.textContent=d3;sT.textContent=d1+d2+d3;
-  sOH.textContent=`${oh} ч`;
+  sOH.textContent=`${oh} ч (${ddo} ДДО)`;
   sOP.textContent=`${(oh*Number(st.r||200)).toLocaleString('ru-RU')} ₽`;
 }
 
@@ -245,7 +250,7 @@ ac.onclick=()=>{
   sv();rn();cm('m2');
 };
 
-rs.onclick=()=>{if(confirm('Точно удалить все смены, переработки и заметки из календаря?')){st={s:{},n:{},o:{},r:st.r||200};sv();rn();cm('m2')}};
+rs.onclick=()=>{if(confirm('Точно удалить все смены, усиления и заметки из календаря?')){st={s:{},n:{},o:{},r:st.r||200};sv();rn();cm('m2')}};
 pv.onclick=()=>{cd.setMonth(cd.getMonth()-1);rn()};nx.onclick=()=>{cd.setMonth(cd.getMonth()+1);rn()};rn();
 </script>
 </body>
