@@ -4,377 +4,77 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Календарь смен</title>
 <style>
-:root{--bg:#fff;--sec:#f4f4f5;--txt:#18181b;--mut:#71717a;--acc:#2563eb;--brd:rgba(128,128,128,.2)}
+:root{--bg:#fff;--sec:#f4f4f5;--txt:#18181b;--mut:#71717a;--acc:#2563eb;--brd:rgba(128,128,128,.2);--sel:#faf5ff;--vh-bg:#f3e8ff;--vh-txt:#6b21a8;--ot-bg:#e0e7ff;--ot-txt:#3730a3;--del-bg:#fee2e2;--del-txt:#b91c1c;--inc:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#09090b;--sec:#18181b;--txt:#f4f4f5;--mut:#a1a1aa;--acc:#3b82f6;--brd:rgba(255,255,255,.12);--sel:#2e1065;--vh-bg:#3b0764;--vh-txt:#e9d5ff;--ot-bg:#1e1b4b;--ot-txt:#c7d2fe;--del-bg:#450a0a;--del-txt:#fca5a5;--inc:#4ade80}}
 *{box-sizing:border-box;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:12px 12px 84px;background:var(--bg);color:var(--txt)}
+body{margin:0;padding:12px 12px 84px;background:var(--bg);color:var(--txt);overscroll-behavior-y:contain}
 .top,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .box{background:var(--sec);border-radius:14px;padding:12px;margin-bottom:10px}
-.nav{border:1px solid var(--brd);background:var(--sec);border-radius:10px;width:36px;height:36px;font-size:18px}
+.nav{border:1px solid var(--brd);background:var(--sec);color:var(--txt);border-radius:10px;width:36px;height:36px;font-size:18px}
 .st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .st div,.ot-bar div{background:var(--bg);padding:8px 4px;border-radius:10px}
 .st b,.ot-bar b{display:block;font-size:15px}.st span,.ot-bar span{font-size:11px;color:var(--mut)}
 .ot-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;margin-top:6px}
 .wk,.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .wk{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
-.cl{aspect-ratio:1/1.25;border-radius:10px;background:var(--bg);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px;position:relative}
+.cl{aspect-ratio:1/1.25;border-radius:10px;background:var(--bg);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px;position:relative;user-select:none}
 .cl.e{border:0;background:0}.cl.td{outline:2px solid var(--acc);outline-offset:-2px}
-.cl.sel{outline:2.5px solid #7e22ce;outline-offset:-2px;background:#faf5ff}
+.cl.sel{outline:2.5px solid #9333ea;outline-offset:-2px;background:var(--sel)}
 .tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;line-height:1.2}
-.ot-tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;background:#e0e7ff;color:#3730a3;line-height:1.1}
+.ot-tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;background:var(--ot-bg);color:var(--ot-txt);line-height:1.1}
 .dt{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 .cD{background:#fef08a;color:#854d0e}.cN{background:#c7d2fe;color:#1e3a8a}.cS{background:#fecaca;color:#991b1b}
 .cO{background:#fed7aa;color:#9a3412}.cV{background:#dcfce7;color:#166534}.cU{background:#f3e8ff;color:#6b21a8}
-.cOT{background:#e0e7ff;color:#3730a3}
-.v-hint{display:none;background:#f3e8ff;color:#6b21a8;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
+.cOT{background:var(--ot-bg);color:var(--ot-txt)}
+.v-hint{display:none;background:var(--vh-bg);color:var(--vh-txt);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
 .v-hint.on{display:block}
-.bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--brd);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--brd);display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:5}
 .bt{width:100%;padding:12px 8px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--acc);color:#fff}
-.bt.s{background:var(--sec);color:var(--txt)}
-.bt.v{background:#f3e8ff;color:#6b21a8}
-.bt.v.act{background:#7e22ce;color:#fff}
-.bt.d{background:#fee2e2;color:#b91c1c;margin-top:8px}
-.bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;z-index:9}
+.bt.s{background:var(--sec);color:var(--txt);border:1px solid var(--brd)}
+.bt.v{background:var(--vh-bg);color:var(--vh-txt)}.bt.v.act{background:#7e22ce;color:#fff}
+.bt.d{background:var(--del-bg);color:var(--del-txt);margin-top:8px}
+.bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;z-index:9}
 .bg.on{display:flex}.md{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:90vh;overflow-y:auto}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .op div{padding:11px;border-radius:10px;border:1px solid var(--brd);text-align:center;font-weight:600}
 .ot-sub{display:none;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;padding:8px;background:var(--sec);border-radius:12px}
 .ot-sub.on{display:grid}
-.ot-btn{grid-column:span 2;padding:8px 4px;border-radius:8px;border:0;background:#fff;color:#3730a3;font-weight:700;font-size:13px;line-height:1.25;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ot-btn{grid-column:span 2;padding:8px 4px;border-radius:8px;border:0;background:var(--bg);color:var(--ot-txt);font-weight:700;font-size:13px;line-height:1.25}
 .ot-btn span{display:block;font-size:10px;font-weight:600;opacity:.85;margin-top:1px}
-.ot-btn.w3{grid-column:span 3}
-.ot-btn.act{background:#3730a3;color:#fff}
-.ot-btn.del{grid-column:span 6;background:#fee2e2;color:#b91c1c;padding:10px 4px;margin-top:2px}
-input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sec);margin:6px 0 10px;font-size:14px}
+.ot-btn.w3{grid-column:span 3}.ot-btn.act{background:#3730a3;color:#fff}
+.ot-btn.del{grid-column:span 6;background:var(--del-bg);color:var(--del-txt);padding:10px 4px;margin-top:2px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sec);color:var(--txt);margin:6px 0 10px;font-size:14px}
 .cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:var(--sec);border-radius:10px;margin:6px 0}
 .ch{padding:6px 9px;border-radius:7px;border:0;font-size:12px;font-weight:700}
 .lbl{font-size:12px;color:var(--mut);margin-top:8px;display:block}
 </style>
 </head>
 <body>
-<div class="top" style="margin-bottom:10px"><button class="nav" id="pv">‹</button><b id="mt" style="font-size:18px;text-transform:capitalize"></b><button class="nav" id="nx">›</button></div>
-
+<div class="top" style="margin-bottom:10px"><button class="nav" id="pv">‹</button><div id="mtWrap" style="text-align:center;cursor:pointer"><b id="mt" style="font-size:18px;text-transform:capitalize;display:block"></b><span id="tdHint" style="font-size:11px;color:var(--acc);display:none">Нажмите для возврата в сегодня</span></div><button class="nav" id="nx">›</button></div>
 <div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
-
-<div class="box">
-  <div class="st">
-    <div><b id="sD">0</b><span>День</span></div>
-    <div><b id="sN">0</b><span>Ночь</span></div>
-    <div><b id="sS">0</b><span>Сутки</span></div>
-    <div><b id="sT">0</b><span>Всего</span></div>
-  </div>
-  <div class="ot-bar">
-    <div><b id="sOH" style="color:#3730a3">0 ч (0 ДДО)</b><span>Усиления</span></div>
-    <div><b id="sOP" style="color:#15803d">0 ₽</b><span>Доход за усиления</span></div>
-  </div>
-</div>
-
-<div class="box"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="gr" id="gr"></div></div>
-
-<div class="bar">
-  <button class="bt v" id="vacBtn">Отпуск</button>
-  <button class="bt" id="oc">Меню</button>
-</div>
-
-<div class="bg" id="m1"><div class="md">
-  <b id="dT" style="font-size:17px"></b>
-  <div class="op">
-    <div class="cD" data-t="D">День</div>
-    <div class="cN" data-t="N">Ночь</div>
-    <div class="cS" data-t="S">Сутки</div>
-    <div class="cO" data-t="O">Отсыпной</div>
-    <div class="cV" data-t="V">Выходной</div>
-    <div class="cU" data-t="U">Отпуск</div>
-    <div class="cOT" id="otToggle" style="grid-column:span 2">Усиления ▾</div>
-  </div>
-  <div class="ot-sub" id="otSub">
-    <button class="ot-btn" data-ot="8">8 ч<span>1 ДДО</span></button>
-    <button class="ot-btn" data-ot="12">12 ч<span>1.5 ДДО</span></button>
-    <button class="ot-btn" data-ot="16">16 ч<span>2 ДДО</span></button>
-    <button class="ot-btn w3" data-ot="20">20 ч<span>2.5 ДДО</span></button>
-    <button class="ot-btn w3" data-ot="24">24 ч<span>3 ДДО</span></button>
-    <button class="ot-btn del" data-ot="0">Убрать усиление</button>
-  </div>
-  <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div>
-  <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
-  <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div>
-</div></div>
-<div class="bg" id="m2"><div class="md">
-  <b>Цикл смен и ставка</b>
-  <span class="lbl">1. Соберите шаблон (нажмите на плашку внутри, чтобы удалить):</span>
-  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-    <button class="ch cD" onclick="as('D')">+День</button>
-    <button class="ch cN" onclick="as('N')">+Ночь</button>
-    <button class="ch cS" onclick="as('S')">+Сутки</button>
-    <button class="ch cO" onclick="as('O')">+Отсып</button>
-    <button class="ch cV" onclick="as('V')">+Вых</button>
-  </div>
-  <div class="cb" id="cp"></div>
-  <button class="bt s" style="padding:7px;font-size:12px;margin-bottom:6px" onclick="pt=[];rp()">Очистить шаблон</button>
-  <span class="lbl">2. Дата начала цикла:</span>
-  <input type="date" id="sd">
-  <span class="lbl">3. Период заполнения:</span>
-  <select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select>
-  <span class="lbl">4. Ставка усиления за 1 час (₽) (1 ДДО = 8 ч = 1600 ₽ → 200 ₽/ч):</span>
-  <input type="number" id="rt" value="200">
-  <div class="row">
-    <button class="bt s" onclick="cm('m2')">Отмена</button>
-    <button class="bt" id="ac">Заполнить</button>
-  </div>
-  <button class="bt d" id="rs">Очистить весь календарь</button>
-</div></div>
-
-<script>
-const M={D:['День','cD'],N:['Ночь','cN'],S:['Сутки','cS'],O:['Отсып','cO'],V:['Вых','cV'],U:['Отп','cU']};
-let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
-if(!st.o)st.o={};if(!st.r)st.r=200;
-let cd=new Date(),sk='',pt=['S','V','V','V'];
-let vacMode=false,vacStart=null;
-
-const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-const sv=()=>localStorage.setItem('sm_ok',JSON.stringify(st));
-const cm=i=>document.getElementById(i).classList.remove('on');
-
-function setVacMode(on){
-  vacMode=on;vacStart=null;
-  vacBtn.classList.toggle('act',on);
-  vacBtn.textContent=on?'Отмена':'Отпуск';
-  vHint.classList.toggle('on',on);
-  vHint.textContent='Нажмите на первый день отпуска';
-  rn();
-}
-
-function applyVacRange(k1,k2){
-  const[y1,m1,d1]=k1.split('-').map(Number),[y2,m2,d2]=k2.split('-').map(Number);
-  let cur=new Date(y1,m1-1,d1),end=new Date(y2,m2-1,d2);
-  if(cur>end){const tmp=cur;cur=end;end=tmp;}
-
-  const keys=[];
-  let hasBusy=false;
-  const check=new Date(cur);
-  while(check<=end){
-    const k=fk(check.getFullYear(),check.getMonth(),check.getDate());
-    keys.push(k);
-    const tp=st.s[k];
-    if((tp&&tp!=='V'&&tp!=='U')||Number(st.o[k]||0)>0)hasBusy=true;
-    check.setDate(check.getDate()+1);
-  }
-
-  if(hasBusy&&!confirm('На выбранные даты уже стоят смены или усиления. Заменить их на отпуск?')){
-    setVacMode(false);
-    return;
-  }
-
-  keys.forEach(k=>{
-    st.s[k]='U';
-    delete st.o[k];
-  });
-  sv();
-  setVacMode(false);
-}
-
-function rn(){
-  const y=cd.getFullYear(),m=cd.getMonth(),mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  mt.textContent=`${mn[m]} ${y}`;gr.innerHTML='';
-  const fd=new Date(y,m,1).getDay(),so=fd===0?6:fd-1,dm=new Date(y,m+1,0).getDate(),t=new Date(),tk=fk(t.getFullYear(),t.getMonth(),t.getDate());
-  let d1=0,d2=0,d3=0,oh=0;
-  for(let i=0;i<so;i++)gr.innerHTML+='<div class="cl e"></div>';
-  for(let d=1;d<=dm;d++){
-    const k=fk(y,m,d),tp=st.s[k],no=st.n[k],ov=Number(st.o[k]||0);
-    if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;
-    oh+=ov;
-    const c=document.createElement('div');
-    c.className='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'');
-    let inner=`<b style="font-size:12px">${d}</b>`;
-    if(tp&&M[tp])inner+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
-    if(ov>0)inner+=`<span class="ot-tg">+${ov}ч</span>`;
-    if(no)inner+=`<i class="dt"></i>`;
-    c.innerHTML=inner;
-    c.onclick=()=>{
-      if(vacMode){
-        if(!vacStart){
-          vacStart=k;
-          vHint.textContent=`Начало: ${d} ${mn[m]}. Теперь нажмите последний день отпуска`;
-          rn();
-        }else{
-          applyVacRange(vacStart,k);
-        }
-        return;
-      }
-      sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';
-      otSub.classList.toggle('on',Boolean(st.o[k]));
-      document.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('act',Number(b.dataset.ot)===Number(st.o[k]||0)&&Number(b.dataset.ot)>0));
-      m1.classList.add('on');
-    };
-    gr.appendChild(c);
-  }
-  const ddo=Number((oh/8).toFixed(2));
-  sD.textContent=d1;sN.textContent=d2;sS.textContent=d3;sT.textContent=d1+d2+d3;
-  sOH.textContent=`${oh} ч (${ddo} ДДО)`;
-  sOP.textContent=`${(oh*Number(st.r||200)).toLocaleString('ru-RU')} ₽`;
-}
-
-vacBtn.onclick=()=>setVacMode(!vacMode);
-otToggle.onclick=()=>otSub.classList.toggle('on');
-
-document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
-  const h=Number(b.dataset.ot);
-  if(h>0)st.o[sk]=h;else delete st.o[sk];
-  sv();rn();cm('m1');
-});
-
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
-  b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];
-  sv();rn();cm('m1');
-});
-
-sn.onclick=()=>{
-  nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];
-  sv();rn();cm('m1');
-};
-
-const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст — добавьте смены кнопками выше</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{pt.splice(i,1);rp()};cp.appendChild(e)})};
-const as=t=>{pt.push(t);rp()};
-
-oc.onclick=()=>{
-  if(vacMode)setVacMode(false);
-  const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());
-  rt.value=st.r||200;rp();m2.classList.add('on');
-};
-
-ac.onclick=()=>{
-  st.r=Number(rt.value)||200;
-  if(pt.length&&sd.value){
-    const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);
-    for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length]}
-  }
-  sv();rn();cm('m2');
-};
-
-rs.onclick=()=>{if(confirm('Точно удалить все смены, усиления и заметки из календаря?')){st={s:{},n:{},o:{},r:st.r||200};sv();rn();cm('m2')}};
-pv.onclick=()=>{cd.setMonth(cd.getMonth()-1);rn()};nx.onclick=()=>{cd.setMonth(cd.getMonth()+1);rn()};rn();
-</script>
-</body>
-</html>
-<body>
-<div class="top" style="margin-bottom:10px">
-  <button class="nav" id="pv">‹</button>
-  <div id="mtWrap" style="text-align:center;cursor:pointer">
-    <b id="mt" style="font-size:18px;text-transform:capitalize;display:block"></b>
-    <span id="tdHint" style="font-size:11px;color:var(--acc);display:none">Нажмите, чтобы вернуться в сегодня</span>
-  </div>
-  <button class="nav" id="nx">›</button>
-</div>
-
-<div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
-
-<div class="box">
-  <div class="st">
-    <div><b id="sD">0</b><span>День</span></div>
-    <div><b id="sN">0</b><span>Ночь</span></div>
-    <div><b id="sS">0</b><span>Сутки</span></div>
-    <div><b id="sT">0</b><span>Всего</span></div>
-  </div>
-  <div class="ot-bar">
-    <div><b id="sOH" style="color:var(--ot-txt)">0 ч (0 ДДО)</b><span>Усиления</span></div>
-    <div><b id="sOP" style="color:var(--inc)">0 ₽</b><span>Доход за усиления</span></div>
-  </div>
-</div>
-
+<div class="box"><div class="st"><div><b id="sD">0</b><span>День</span></div><div><b id="sN">0</b><span>Ночь</span></div><div><b id="sS">0</b><span>Сутки</span></div><div><b id="sT">0</b><span>Всего</span></div></div><div class="ot-bar"><div><b id="sOH" style="color:var(--ot-txt)">0 ч (0 ДДО)</b><span>Усиления</span></div><div><b id="sOP" style="color:var(--inc)">0 ₽</b><span>Доход за усиления</span></div></div></div>
 <div class="box" id="calBox"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="gr" id="gr"></div></div>
-
-<div class="bar">
-  <button class="bt v" id="vacBtn">Отпуск</button>
-  <button class="bt" id="oc">Меню</button>
-</div>
-
-<div class="bg" id="m1"><div class="md">
-  <b id="dT" style="font-size:17px"></b>
-  <div class="op">
-    <div class="cD" data-t="D">День</div>
-    <div class="cN" data-t="N">Ночь</div>
-    <div class="cS" data-t="S">Сутки</div>
-    <div class="cO" data-t="O">Отсыпной</div>
-    <div class="cV" data-t="V">Выходной</div>
-    <div class="cU" data-t="U">Отпуск</div>
-    <div class="cOT" id="otToggle" style="grid-column:span 2">Усиления ▾</div>
-  </div>
-  <div class="ot-sub" id="otSub">
-    <button class="ot-btn" data-ot="8">8 ч<span>1 ДДО</span></button>
-    <button class="ot-btn" data-ot="12">12 ч<span>1.5 ДДО</span></button>
-    <button class="ot-btn" data-ot="16">16 ч<span>2 ДДО</span></button>
-    <button class="ot-btn w3" data-ot="20">20 ч<span>2.5 ДДО</span></button>
-    <button class="ot-btn w3" data-ot="24">24 ч<span>3 ДДО</span></button>
-    <button class="ot-btn del" data-ot="0">Убрать усиление</button>
-  </div>
-  <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div>
-  <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
-  <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div>
-</div></div>
-
-<div class="bg" id="m2"><div class="md">
-  <b>Цикл смен и ставка</b>
-  <span class="lbl">1. Соберите шаблон (нажмите на плашку внутри, чтобы удалить):</span>
-  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-    <button class="ch cD" onclick="as('D')">+День</button>
-    <button class="ch cN" onclick="as('N')">+Ночь</button>
-    <button class="ch cS" onclick="as('S')">+Сутки</button>
-    <button class="ch cO" onclick="as('O')">+Отсып</button>
-    <button class="ch cV" onclick="as('V')">+Вых</button>
-  </div>
-  <div class="cb" id="cp"></div>
-  <button class="bt s" style="padding:7px;font-size:12px;margin-bottom:6px" onclick="pt=[];rp()">Очистить шаблон</button>
-  <span class="lbl">2. Дата начала цикла:</span>
-  <input type="date" id="sd">
-  <span class="lbl">3. Период заполнения:</span>
-  <select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select>
-  <span class="lbl">4. Ставка усиления за 1 час (₽) (1 ДДО = 8 ч = 1600 ₽ → 200 ₽/ч):</span>
-  <input type="number" id="rt" value="200">
-  <div class="row">
-    <button class="bt s" onclick="cm('m2')">Отмена</button>
-    <button class="bt" id="ac">Заполнить</button>
-  </div>
-  <button class="bt d" id="rs">Очистить весь календарь</button>
-</div></div>
+<div class="bar"><button class="bt v" id="vacBtn">Отпуск</button><button class="bt" id="oc">Меню</button></div>
+<div class="bg" id="m1"><div class="md"><b id="dT" style="font-size:17px"></b><div class="op"><div class="cD" data-t="D">День</div><div class="cN" data-t="N">Ночь</div><div class="cS" data-t="S">Сутки</div><div class="cO" data-t="O">Отсыпной</div><div class="cV" data-t="V">Выходной</div><div class="cU" data-t="U">Отпуск</div><div class="cOT" id="otToggle" style="grid-column:span 2">Усиления ▾</div></div><div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="8">8 ч<span>1 ДДО</span></button><button class="ot-btn" data-ot="12">12 ч<span>1.5 ДДО</span></button><button class="ot-btn" data-ot="16">16 ч<span>2 ДДО</span></button><button class="ot-btn w3" data-ot="20">20 ч<span>2.5 ДДО</span></button><button class="ot-btn w3" data-ot="24">24 ч<span>3 ДДО</span></button><button class="ot-btn del" data-ot="0">Убрать усиление</button></div><div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
+<div class="bg" id="m2"><div class="md"><b>Цикл смен и ставка</b><span class="lbl">1. Соберите шаблон (нажмите, чтобы удалить):</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="ch cD" onclick="as('D')">+День</button><button class="ch cN" onclick="as('N')">+Ночь</button><button class="ch cS" onclick="as('S')">+Сутки</button><button class="ch cO" onclick="as('O')">+Отсып</button><button class="ch cV" onclick="as('V')">+Вых</button></div><div class="cb" id="cp"></div><button class="bt s" style="padding:7px;font-size:12px;margin-bottom:6px" onclick="pt=[];rp()">Очистить шаблон</button><span class="lbl">2. Дата начала цикла:</span><input type="date" id="sd"><span class="lbl">3. Период заполнения:</span><select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select><span class="lbl">4. Ставка усиления за 1 ч (₽):</span><input type="number" id="rt" value="200"><div class="row"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Заполнить</button></div><button class="bt d" id="rs">Очистить весь календарь</button></div></div>
 <script>
 const M={D:['День','cD'],N:['Ночь','cN'],S:['Сутки','cS'],O:['Отсып','cO'],V:['Вых','cV'],U:['Отп','cU']};
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
 if(!st.o)st.o={};if(!st.r)st.r=200;
-let cd=new Date(),sk='',pt=['S','V','V','V'];
-let vacMode=false,vacStart=null;
-
+let cd=new Date(),sk='',pt=['S','V','V','V'],vacMode=false,vacStart=null,tx=0;
 const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const sv=()=>localStorage.setItem('sm_ok',JSON.stringify(st));
 const cm=i=>document.getElementById(i).classList.remove('on');
-
-function setVacMode(on){
-  vacMode=on;vacStart=null;
-  vacBtn.classList.toggle('act',on);
-  vacBtn.textContent=on?'Отмена':'Отпуск';
-  vHint.classList.toggle('on',on);
-  vHint.textContent='Нажмите на первый день отпуска';
-  rn();
-}
-
+function setVacMode(on){vacMode=on;vacStart=null;vacBtn.classList.toggle('act',on);vacBtn.textContent=on?'Отмена':'Отпуск';vHint.classList.toggle('on',on);vHint.textContent='Нажмите на первый день отпуска';rn();}
 function applyVacRange(k1,k2){
   const[y1,m1,d1]=k1.split('-').map(Number),[y2,m2,d2]=k2.split('-').map(Number);
   let cur=new Date(y1,m1-1,d1),end=new Date(y2,m2-1,d2);
   if(cur>end){const tmp=cur;cur=end;end=tmp;}
-  const keys=[];let hasBusy=false;
-  const check=new Date(cur);
-  while(check<=end){
-    const k=fk(check.getFullYear(),check.getMonth(),check.getDate());
-    keys.push(k);
-    const tp=st.s[k];
-    if((tp&&tp!=='V'&&tp!=='U')||Number(st.o[k]||0)>0)hasBusy=true;
-    check.setDate(check.getDate()+1);
-  }
-  if(hasBusy&&!confirm('На выбранные даты уже стоят смены или усиления. Заменить их на отпуск?')){
-    setVacMode(false);return;
-  }
-  keys.forEach(k=>{st.s[k]='U';delete st.o[k];});
-  sv();setVacMode(false);
+  const keys=[];let hasBusy=false;const check=new Date(cur);
+  while(check<=end){const k=fk(check.getFullYear(),check.getMonth(),check.getDate());keys.push(k);const tp=st.s[k];if((tp&&tp!=='V'&&tp!=='U')||Number(st.o[k]||0)>0)hasBusy=true;check.setDate(check.getDate()+1);}
+  if(hasBusy&&!confirm('Заменить смены на отпуск?')){setVacMode(false);return;}
+  keys.forEach(k=>{st.s[k]='U';delete st.o[k];});sv();setVacMode(false);
 }
-
 function rn(){
   const y=cd.getFullYear(),m=cd.getMonth(),mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   mt.textContent=`${mn[m]} ${y}`;gr.innerHTML='';
@@ -384,83 +84,36 @@ function rn(){
   for(let i=0;i<so;i++)gr.innerHTML+='<div class="cl e"></div>';
   for(let d=1;d<=dm;d++){
     const k=fk(y,m,d),tp=st.s[k],no=st.n[k],ov=Number(st.o[k]||0);
-    if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;
-    oh+=ov;
-    const c=document.createElement('div');
-    c.className='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'');
+    if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;oh+=ov;
+    const c=document.createElement('div');c.className='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'');
     let inner=`<b style="font-size:12px">${d}</b>`;
     if(tp&&M[tp])inner+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
     if(ov>0)inner+=`<span class="ot-tg">+${ov}ч</span>`;
     if(no)inner+=`<i class="dt"></i>`;
     c.innerHTML=inner;
     c.onclick=()=>{
-      if(vacMode){
-        if(!vacStart){
-          vacStart=k;
-          vHint.textContent=`Начало: ${d} ${mn[m]}. Теперь нажмите последний день отпуска`;
-          rn();
-        }else{applyVacRange(vacStart,k);}
-        return;
-      }
-      sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';
-      otSub.classList.toggle('on',Boolean(st.o[k]));
+      if(vacMode){if(!vacStart){vacStart=k;vHint.textContent=`Начало: ${d} ${mn[m]}. Нажмите последний день`;rn();}else applyVacRange(vacStart,k);return;}
+      sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';otSub.classList.toggle('on',Boolean(st.o[k]));
       document.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('act',Number(b.dataset.ot)===Number(st.o[k]||0)&&Number(b.dataset.ot)>0));
       m1.classList.add('on');
     };
     gr.appendChild(c);
   }
-  const ddo=Number((oh/8).toFixed(2));
   sD.textContent=d1;sN.textContent=d2;sS.textContent=d3;sT.textContent=d1+d2+d3;
-  sOH.textContent=`${oh} ч (${ddo} ДДО)`;
+  sOH.textContent=`${oh} ч (${Number((oh/8).toFixed(2))} ДДО)`;
   sOP.textContent=`${(oh*Number(st.r||200)).toLocaleString('ru-RU')} ₽`;
 }
-
-mtWrap.onclick=()=>{cd=new Date();rn();};
-vacBtn.onclick=()=>setVacMode(!vacMode);
-otToggle.onclick=()=>otSub.classList.toggle('on');
-
-document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
-  const h=Number(b.dataset.ot);
-  if(h>0)st.o[sk]=h;else delete st.o[sk];
-  sv();rn();cm('m1');
-});
-
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
-  b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];
-  sv();rn();cm('m1');
-});
-
-sn.onclick=()=>{
-  nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];
-  sv();rn();cm('m1');
-};
-
-const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст — добавьте смены кнопками выше</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{pt.splice(i,1);rp()};cp.appendChild(e)})};
+mtWrap.onclick=()=>{cd=new Date();rn();};vacBtn.onclick=()=>setVacMode(!vacMode);otToggle.onclick=()=>otSub.classList.toggle('on');
+document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{const h=Number(b.dataset.ot);h>0?st.o[sk]=h:delete st.o[sk];sv();rn();cm('m1');});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];sv();rn();cm('m1');});
+sn.onclick=()=>{nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1');};
+const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{pt.splice(i,1);rp()};cp.appendChild(e)})};
 const as=t=>{pt.push(t);rp()};
-
-oc.onclick=()=>{
-  if(vacMode)setVacMode(false);
-  const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());
-  rt.value=st.r||200;rp();m2.classList.add('on');
-};
-
-ac.onclick=()=>{
-  st.r=Number(rt.value)||200;
-  if(pt.length&&sd.value){
-    const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);
-    for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length]}
-  }
-  sv();rn();cm('m2');
-};
-
-let tx=0;
+oc.onclick=()=>{if(vacMode)setVacMode(false);const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());rt.value=st.r||200;rp();m2.classList.add('on');};
+ac.onclick=()=>{st.r=Number(rt.value)||200;if(pt.length&&sd.value){const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length]}}sv();rn();cm('m2');};
 calBox.ontouchstart=e=>tx=e.touches[0].clientX;
-calBox.ontouchend=e=>{
-  const dx=e.changedTouches[0].clientX-tx;
-  if(Math.abs(dx)>50){cd.setMonth(cd.getMonth()+(dx<0?1:-1));rn();}
-};
-
-rs.onclick=()=>{if(confirm('Точно удалить все смены, усиления и заметки из календаря?')){st={s:{},n:{},o:{},r:st.r||200};sv();rn();cm('m2')}};
+calBox.ontouchend=e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){cd.setMonth(cd.getMonth()+(dx<0?1:-1));rn();}};
+rs.onclick=()=>{if(confirm('Удалить все данные?')){st={s:{},n:{},o:{},r:st.r||200};sv();rn();cm('m2')}};
 pv.onclick=()=>{cd.setMonth(cd.getMonth()-1);rn()};nx.onclick=()=>{cd.setMonth(cd.getMonth()+1);rn()};rn();
 </script>
 </body>
