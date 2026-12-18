@@ -18,15 +18,20 @@ body{margin:0;padding:12px 12px 84px;background:var(--bg);color:var(--txt)}
 .wk{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
 .cl{aspect-ratio:1/1.25;border-radius:10px;background:var(--bg);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px;position:relative}
 .cl.e{border:0;background:0}.cl.td{outline:2px solid var(--acc);outline-offset:-2px}
+.cl.sel{outline:2.5px solid #7e22ce;outline-offset:-2px;background:#faf5ff}
 .tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;line-height:1.2}
 .ot-tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;background:#e0e7ff;color:#3730a3;line-height:1.1}
 .dt{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 .cD{background:#fef08a;color:#854d0e}.cN{background:#c7d2fe;color:#1e3a8a}.cS{background:#fecaca;color:#991b1b}
 .cO{background:#fed7aa;color:#9a3412}.cV{background:#dcfce7;color:#166534}.cU{background:#f3e8ff;color:#6b21a8}
 .cOT{background:#e0e7ff;color:#3730a3}
-.bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--brd)}
-.bt{width:100%;padding:12px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--acc);color:#fff}
+.v-hint{display:none;background:#f3e8ff;color:#6b21a8;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
+.v-hint.on{display:block}
+.bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--brd);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bt{width:100%;padding:12px 8px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--acc);color:#fff}
 .bt.s{background:var(--sec);color:var(--txt)}
+.bt.v{background:#f3e8ff;color:#6b21a8}
+.bt.v.act{background:#7e22ce;color:#fff}
 .bt.d{background:#fee2e2;color:#b91c1c;margin-top:8px}
 .bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;z-index:9}
 .bg.on{display:flex}.md{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:90vh;overflow-y:auto}
@@ -45,6 +50,8 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 <body>
 <div class="top" style="margin-bottom:10px"><button class="nav" id="pv">‹</button><b id="mt" style="font-size:18px;text-transform:capitalize"></b><button class="nav" id="nx">›</button></div>
 
+<div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
+
 <div class="box">
   <div class="st">
     <div><b id="sD">0</b><span>День</span></div>
@@ -60,7 +67,10 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 
 <div class="box"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="gr" id="gr"></div></div>
 
-<div class="bar"><button class="bt" id="oc">Автозаполнение и сброс</button></div>
+<div class="bar">
+  <button class="bt v" id="vacBtn">Отпуск</button>
+  <button class="bt" id="oc">Меню</button>
+</div>
 
 <div class="bg" id="m1"><div class="md">
   <b id="dT" style="font-size:17px"></b>
@@ -114,9 +124,49 @@ const M={D:['День','cD'],N:['Ночь','cN'],S:['Сутки','cS'],O:['От�
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
 if(!st.o)st.o={};if(!st.r)st.r=200;
 let cd=new Date(),sk='',pt=['S','V','V','V'];
+let vacMode=false,vacStart=null;
+
 const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const sv=()=>localStorage.setItem('sm_ok',JSON.stringify(st));
 const cm=i=>document.getElementById(i).classList.remove('on');
+
+function setVacMode(on){
+  vacMode=on;vacStart=null;
+  vacBtn.classList.toggle('act',on);
+  vacBtn.textContent=on?'Отмена':'Отпуск';
+  vHint.classList.toggle('on',on);
+  vHint.textContent='Нажмите на первый день отпуска';
+  rn();
+}
+
+function applyVacRange(k1,k2){
+  const[y1,m1,d1]=k1.split('-').map(Number),[y2,m2,d2]=k2.split('-').map(Number);
+  let cur=new Date(y1,m1-1,d1),end=new Date(y2,m2-1,d2);
+  if(cur>end){const tmp=cur;cur=end;end=tmp;}
+
+  const keys=[];
+  let hasBusy=false;
+  const check=new Date(cur);
+  while(check<=end){
+    const k=fk(check.getFullYear(),check.getMonth(),check.getDate());
+    keys.push(k);
+    const tp=st.s[k];
+    if((tp&&tp!=='V'&&tp!=='U')||Number(st.o[k]||0)>0)hasBusy=true;
+    check.setDate(check.getDate()+1);
+  }
+
+  if(hasBusy&&!confirm('На выбранные даты уже стоят смены или переработки. Заменить их на отпуск?')){
+    setVacMode(false);
+    return;
+  }
+
+  keys.forEach(k=>{
+    st.s[k]='U';
+    delete st.o[k];
+  });
+  sv();
+  setVacMode(false);
+}
 
 function rn(){
   const y=cd.getFullYear(),m=cd.getMonth(),mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
@@ -128,13 +178,24 @@ function rn(){
     const k=fk(y,m,d),tp=st.s[k],no=st.n[k],ov=Number(st.o[k]||0);
     if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;
     oh+=ov;
-    const c=document.createElement('div');c.className='cl'+(k===tk?' td':'');
+    const c=document.createElement('div');
+    c.className='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'');
     let inner=`<b style="font-size:12px">${d}</b>`;
     if(tp&&M[tp])inner+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
     if(ov>0)inner+=`<span class="ot-tg">+${ov}ч</span>`;
     if(no)inner+=`<i class="dt"></i>`;
     c.innerHTML=inner;
     c.onclick=()=>{
+      if(vacMode){
+        if(!vacStart){
+          vacStart=k;
+          vHint.textContent=`Начало: ${d} ${mn[m]}. Теперь нажмите последний день отпуска`;
+          rn();
+        }else{
+          applyVacRange(vacStart,k);
+        }
+        return;
+      }
       sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';
       otSub.classList.toggle('on',Boolean(st.o[k]));
       document.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('act',Number(b.dataset.ot)===Number(st.o[k]||0)&&Number(b.dataset.ot)>0));
@@ -147,6 +208,7 @@ function rn(){
   sOP.textContent=`${(oh*Number(st.r||200)).toLocaleString('ru-RU')} ₽`;
 }
 
+vacBtn.onclick=()=>setVacMode(!vacMode);
 otToggle.onclick=()=>otSub.classList.toggle('on');
 
 document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
@@ -169,6 +231,7 @@ const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size
 const as=t=>{pt.push(t);rp()};
 
 oc.onclick=()=>{
+  if(vacMode)setVacMode(false);
   const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());
   rt.value=st.r||200;rp();m2.classList.add('on');
 };
