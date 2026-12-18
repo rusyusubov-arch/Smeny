@@ -90,7 +90,7 @@ body{
 .cl.tint-V{background:var(--bg-V)}
 .cl.tint-U{background:var(--bg-U)}
 .cl.tint-OT{background:var(--bg-OT)}
-.ic{font-size:14px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.ic{font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .tg-box{display:flex;flex-direction:column;gap:2px;width:92%}
 .tg{font-size:9px;font-weight:700;padding:1.5px 2px;border-radius:6px;width:100%;line-height:1.15}
 .ot-tg{font-size:9px;font-weight:700;padding:1.5px 2px;border-radius:6px;width:100%;background:var(--ot-bg);color:var(--ot-txt);line-height:1.15}
@@ -237,7 +237,7 @@ const BG=['1.jpg.JPG','2.jpg .JPG','3.jpg.JPG','4.jpg.JPG','5.jpg.JPG','6.jpg.WE
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
 if(!st.o)st.o={};if(!st.r)st.r=200;
 let cleaned=false;
-Object.keys(st.o).forEach(k=>{if(Number(st.o[k]||0)>0&&st.s[k]==='V'){delete st.s[k];cleaned=true;}});
+Object.keys(st.o).forEach(k=>{if(Number(st.o[k]||0)>0&&st.s[k]){delete st.s[k];cleaned=true;}});
 if(cleaned)localStorage.setItem('sm_ok',JSON.stringify(st));
 let dk=localStorage.getItem('sm_th')?localStorage.getItem('sm_th')==='1':true;
 let cd=new Date(),sk='',pt=['S','V','V','V'],vacMode=false,vacStart=null,tx=0,ty=0,swiping=false,animLock=false;
@@ -265,7 +265,7 @@ function rn(){
   for(let i=0;i<so;i++)gr.innerHTML+='<div class="cl e"></div>';
   for(let d=1;d<=dm;d++){
     const k=fk(y,m,d),no=st.n[k],ov=Number(st.o[k]||0);
-    if(ov>0&&st.s[k]==='V'){delete st.s[k];sv();}
+    if(ov>0&&st.s[k]){delete st.s[k];sv();}
     const tp=st.s[k];
     if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;oh+=ov;
     const tint=tp&&M[tp]?' tint-'+tp:(ov>0?' tint-OT':'');
@@ -275,7 +275,7 @@ function rn(){
     else if(ov>0)inner+=`<span class="ic">🪖</span>`;
     let badges='';
     if(tp&&M[tp])badges+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
-    if(ov>0)badges+=`<span class="ot-tg">🪖 +${ov}ч</span>`;
+    if(ov>0)badges+=`<span class="ot-tg">+${ov}ч</span>`;
     if(badges)inner+=`<div class="tg-box">${badges}</div>`;
     if(no)inner+=`<i class="dt"></i>`;
     c.innerHTML=inner;
@@ -322,7 +322,7 @@ document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
   const h=Number(b.dataset.ot);
   if(h>0){
     st.o[sk]=h;
-    if(st.s[sk]==='V')delete st.s[sk];
+    delete st.s[sk];
   }else{
     delete st.o[sk];
   }
@@ -331,10 +331,9 @@ document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
   haptic('medium');
   const t=b.dataset.t;
-  if(t==='V'&&Number(st.o[sk]||0)>0){
-    delete st.s[sk];
-  }else if(t){
+  if(t){
     st.s[sk]=t;
+    delete st.o[sk];
   }else{
     delete st.s[sk];
   }
@@ -344,7 +343,7 @@ sn.onclick=()=>{haptic('ok');nt.value.trim()?st.n[sk]=nt.value.trim():delete st.
 const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{haptic('light');pt.splice(i,1);rp()};cp.appendChild(e)})};
 const as=t=>{haptic('light');pt.push(t);rp()};
 oc.onclick=()=>{haptic('medium');if(vacMode)setVacMode(false);const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());rt.value=st.r||200;rp();m2.classList.add('on');};
-ac.onclick=()=>{haptic('ok');st.r=Number(rt.value)||200;if(pt.length&&sd.value){const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);const k=fk(c.getFullYear(),c.getMonth(),c.getDate());if(pt[i%pt.length]==='V'&&Number(st.o[k]||0)>0)delete st.s[k];else st.s[k]=pt[i%pt.length];}}sv();rn();cm('m2');};
+ac.onclick=()=>{haptic('ok');st.r=Number(rt.value)||200;if(pt.length&&sd.value){const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);const k=fk(c.getFullYear(),c.getMonth(),c.getDate());if(Number(st.o[k]||0)>0)delete st.s[k];else st.s[k]=pt[i%pt.length];}}sv();rn();cm('m2');};
 calBox.addEventListener('touchstart',e=>{
   if(animLock)return;
   tx=e.touches[0].clientX;
