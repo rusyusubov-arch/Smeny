@@ -24,22 +24,48 @@ body{margin:0;padding:12px 12px 80px;background:var(--bg);color:var(--txt)}
 .bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--brd)}
 .bt{width:100%;padding:12px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--acc);color:#fff}
 .bt.s{background:var(--sec);color:var(--txt)}
+.bt.d{background:#fee2e2;color:#b91c1c;margin-top:8px}
 .bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;z-index:9}
-.bg.on{display:flex}.md{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 24px}
+.bg.on{display:flex}.md{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:90vh;overflow-y:auto}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .op div{padding:11px;border-radius:10px;border:1px solid var(--brd);text-align:center;font-weight:600}
-input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sec);margin:6px 0 10px}
-.cb{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;padding:8px;background:var(--sec);border-radius:10px;margin:6px 0}
-.ch{padding:5px 9px;border-radius:7px;border:0;font-size:12px;font-weight:700}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sec);margin:6px 0 10px;font-size:14px}
+.cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:var(--sec);border-radius:10px;margin:6px 0}
+.ch{padding:6px 9px;border-radius:7px;border:0;font-size:12px;font-weight:700}
+.lbl{font-size:12px;color:var(--mut);margin-top:8px;display:block}
 </style>
 </head>
 <body>
 <div class="top" style="margin-bottom:10px"><button class="nav" id="pv">‹</button><b id="mt" style="font-size:18px;text-transform:capitalize"></b><button class="nav" id="nx">›</button></div>
 <div class="box st"><div><b id="sD">0</b><span>День</span></div><div><b id="sN">0</b><span>Ночь</span></div><div><b id="sS">0</b><span>Сутки</span></div><div><b id="sT">0</b><span>Всего</span></div></div>
 <div class="box"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="gr" id="gr"></div></div>
-<div class="bar"><button class="bt" id="oc">Автозаполнение по циклу</button></div>
-<div class="bg" id="m1"><div class="md"><b id="dT"></b><div class="op"><div class="cD" data-t="D">День</div><div class="cN" data-t="N">Ночь</div><div class="cS" data-t="S">Сутки</div><div class="cO" data-t="O">Отсыпной</div><div class="cV" data-t="V">Выходной</div><div class="cU" data-t="U">Отпуск</div><div data-t="" style="grid-column:span 2">Очистить</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
-<div class="bg" id="m2"><div class="md"><b>Цикл смен</b><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"><button class="ch cD" onclick="as('D')">+День</button><button class="ch cN" onclick="as('N')">+Ночь</button><button class="ch cS" onclick="as('S')">+Сутки</button><button class="ch cO" onclick="as('O')">+Отсып</button><button class="ch cV" onclick="as('V')">+Вых</button></div><div class="cb" id="cp"></div><input type="date" id="sd"><select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select><div class="row"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Заполнить</button></div></div></div>
+<div class="bar"><button class="bt" id="oc">Автозаполнение и сброс</button></div>
+
+<div class="bg" id="m1"><div class="md"><b id="dT"></b><div class="op"><div class="cD" data-t="D">День</div><div class="cN" data-t="N">Ночь</div><div class="cS" data-t="S">Сутки</div><div class="cO" data-t="O">Отсыпной</div><div class="cV" data-t="V">Выходной</div><div class="cU" data-t="U">Отпуск</div><div data-t="" style="grid-column:span 2">Очистить день</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
+
+<div class="bg" id="m2"><div class="md">
+  <b>Цикл смен</b>
+  <span class="lbl">1. Соберите шаблон (нажмите на плашку внутри, чтобы удалить):</span>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+    <button class="ch cD" onclick="as('D')">+День</button>
+    <button class="ch cN" onclick="as('N')">+Ночь</button>
+    <button class="ch cS" onclick="as('S')">+Сутки</button>
+    <button class="ch cO" onclick="as('O')">+Отсып</button>
+    <button class="ch cV" onclick="as('V')">+Вых</button>
+  </div>
+  <div class="cb" id="cp"></div>
+  <button class="bt s" style="padding:7px;font-size:12px;margin-bottom:6px" onclick="pt=[];rp()">Очистить шаблон</button>
+  <span class="lbl">2. Дата начала цикла:</span>
+  <input type="date" id="sd">
+  <span class="lbl">3. Период заполнения:</span>
+  <select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select>
+  <div class="row">
+    <button class="bt s" onclick="cm('m2')">Отмена</button>
+    <button class="bt" id="ac">Заполнить</button>
+  </div>
+  <button class="bt d" id="rs">Очистить весь календарь</button>
+</div></div>
+
 <script>
 const M={D:['День','cD'],N:['Ночь','cN'],S:['Сутки','cS'],O:['Отсып','cO'],V:['Вых','cV'],U:['Отп','cU']};
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{}}'),cd=new Date(),sk='',pt=['S','V','V','V'];
@@ -64,10 +90,11 @@ function rn(){
 }
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];sv();rn();cm('m1')});
 sn.onclick=()=>{nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1')};
-const rp=()=>{cp.innerHTML='';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{pt.splice(i,1);rp()};cp.appendChild(e)})};
+const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст — добавьте смены кнопками выше</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{pt.splice(i,1);rp()};cp.appendChild(e)})};
 const as=t=>{pt.push(t);rp()};
 oc.onclick=()=>{const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());rp();m2.classList.add('on')};
 ac.onclick=()=>{if(!pt.length||!sd.value)return;const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length]}sv();rn();cm('m2')};
+rs.onclick=()=>{if(confirm('Точно удалить все смены и заметки из календаря?')){st={s:{},n:{}};sv();rn();cm('m2')}};
 pv.onclick=()=>{cd.setMonth(cd.getMonth()-1);rn()};nx.onclick=()=>{cd.setMonth(cd.getMonth()+1);rn()};rn();
 </script>
 </body>
