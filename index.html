@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Календарь смен</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#fff;--sec:rgba(255,255,255,.22);--cell:rgba(255,255,255,.32);--txt:#09090b;--mut:#18181b;--acc:#2563eb;--brd:rgba(255,255,255,.45);--sel:rgba(243,232,255,.78);--vh-bg:rgba(243,232,255,.82);--vh-txt:#6b21a8;--ot-bg:rgba(224,231,255,.88);--ot-txt:#3730a3;--del-bg:#fee2e2;--del-txt:#b91c1c;--inc:#15803d;--ov:rgba(255,255,255,.04);--sh:0 1px 2px rgba(255,255,255,.85)}
 body.dk{--bg:#09090b;--sec:rgba(15,15,20,.26);--cell:rgba(15,15,20,.34);--txt:#ffffff;--mut:#f4f4f5;--acc:#60a5fa;--brd:rgba(255,255,255,.22);--sel:rgba(88,28,135,.65);--vh-bg:rgba(59,7,100,.78);--vh-txt:#e9d5ff;--ot-bg:rgba(30,27,75,.85);--ot-txt:#c7d2fe;--del-bg:#450a0a;--del-txt:#fca5a5;--inc:#4ade80;--ov:rgba(0,0,0,.15);--sh:0 1px 3px rgba(0,0,0,.9)}
@@ -31,6 +33,7 @@ body{margin:0;padding:12px 12px 84px;background-color:var(--bg);background-size:
 .v-hint.on{display:block}
 .bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--sec);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--brd);display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:5}
 .bt{width:100%;padding:12px 8px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--acc);color:#fff}
+.bt:disabled{opacity:.6}
 .bt.s{background:var(--cell);color:var(--txt);border:1px solid var(--brd)}
 .bt.v{background:var(--vh-bg);color:var(--vh-txt)}.bt.v.act{background:#7e22ce;color:#fff}
 .bt.d{background:var(--del-bg);color:var(--del-txt);margin-top:8px}
@@ -62,9 +65,62 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 <div class="bg" id="m1"><div class="md"><b id="dT" style="font-size:17px"></b><div class="op"><div class="cD" data-t="D">День</div><div class="cN" data-t="N">Ночь</div><div class="cS" data-t="S">Сутки</div><div class="cO" data-t="O">Отсыпной</div><div class="cV" data-t="V">Выходной</div><div class="cU" data-t="U">Отпуск</div><div class="cOT" id="otToggle" style="grid-column:span 2">Усиления ▾</div></div><div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="8">8 ч<span>1 ДДО</span></button><button class="ot-btn" data-ot="12">12 ч<span>1.5 ДДО</span></button><button class="ot-btn" data-ot="16">16 ч<span>2 ДДО</span></button><button class="ot-btn w3" data-ot="20">20 ч<span>2.5 ДДО</span></button><button class="ot-btn w3" data-ot="24">24 ч<span>3 ДДО</span></button><button class="ot-btn del" data-ot="0">Убрать усиление</button></div><div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
 <div class="bg" id="m2"><div class="md"><b>Цикл смен и ставка</b><span class="lbl">1. Соберите шаблон (нажмите, чтобы удалить):</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="ch cD" onclick="as('D')">+День</button><button class="ch cN" onclick="as('N')">+Ночь</button><button class="ch cS" onclick="as('S')">+Сутки</button><button class="ch cO" onclick="as('O')">+Отсып</button><button class="ch cV" onclick="as('V')">+Вых</button></div><div class="cb" id="cp"></div><button class="bt s" style="padding:7px;font-size:12px;margin-bottom:6px" onclick="pt=[];rp()">Очистить шаблон</button><span class="lbl">2. Дата начала цикла:</span><input type="date" id="sd"><span class="lbl">3. Период заполнения:</span><select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select><span class="lbl">4. Ставка усиления за 1 ч (₽):</span><input type="number" id="rt" value="200"><div class="row"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Заполнить</button></div><button class="bt d" id="rs">Очистить весь календарь</button></div></div>
 <script>
-const USER_KEYS=['RUS1998','OPM3174','OPM5829','OPM7410','OPM9635'];
-const checkPin=v=>{const k=(v||'').trim().toUpperCase();if(k&&USER_KEYS.includes(k)){localStorage.setItem('smeny_pin',k);gateBox.classList.add('unlocked');return true}return false};
-if(!checkPin(localStorage.getItem('smeny_pin'))){loginBtn.onclick=()=>{if(!checkPin(pinField.value))errLabel.textContent='Неверный код'};pinField.onkeydown=e=>{if(e.key==='Enter')loginBtn.click()};}
+const API_URL='https://script.google.com/macros/s/AKfycbwP7ciWMYmJTwo1el1TtyyMjRDvqHBfpUN02e6pDPqnoPClMkNyKoAC1mkqqGX8rDxfcA/exec';
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg)tg.ready();
+const getUid=()=>{
+  if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)return String(tg.initDataUnsafe.user.id);
+  let loc=localStorage.getItem('smeny_dev');
+  if(!loc){loc='DEV_'+Math.random().toString(36).slice(2,10);localStorage.setItem('smeny_dev',loc);}
+  return loc;
+};
+const getUname=()=>{
+  if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user){
+    const u=tg.initDataUnsafe.user;
+    return [u.first_name,u.last_name,u.username?'@'+u.username:''].filter(Boolean).join(' ');
+  }
+  return 'Browser';
+};
+async function verifyCode(raw,silent){
+  const k=(raw||'').trim().toUpperCase();
+  if(!k)return false;
+  if(!silent){loginBtn.disabled=true;loginBtn.textContent='Проверка...';errLabel.textContent='';}
+  try{
+    const url=`${API_URL}?code=${encodeURIComponent(k)}&uid=${encodeURIComponent(getUid())}&name=${encodeURIComponent(getUname())}`;
+    const res=await fetch(url);
+    const ans=(await res.text()).trim();
+    if(ans==='OK'){
+      localStorage.setItem('smeny_pin_v2',k);
+      gateBox.classList.add('unlocked');
+      return true;
+    }
+    localStorage.removeItem('smeny_pin_v2');
+    gateBox.classList.remove('unlocked');
+    if(!silent){
+      if(ans==='USED')errLabel.textContent='Код уже использован другим пользователем';
+      else if(ans==='INVALID')errLabel.textContent='Неверный код доступа';
+      else errLabel.textContent='Ошибка проверки ('+ans+')';
+    }
+    return false;
+  }catch(e){
+    if(silent&&localStorage.getItem('smeny_pin_v2')===k){
+      gateBox.classList.add('unlocked');
+      return true;
+    }
+    if(!silent)errLabel.textContent='Нет связи с сервером проверки';
+    return false;
+  }finally{
+    if(!silent){loginBtn.disabled=false;loginBtn.textContent='Войти';}
+  }
+}
+const savedCode=localStorage.getItem('smeny_pin_v2');
+if(savedCode){
+  gateBox.classList.add('unlocked');
+  verifyCode(savedCode,true);
+}
+loginBtn.onclick=()=>verifyCode(pinField.value,false);
+pinField.onkeydown=e=>{if(e.key==='Enter')loginBtn.click()};
+
 const M={D:['День','cD'],N:['Ночь','cN'],S:['Сутки','cS'],O:['Отсып','cO'],V:['Вых','cV'],U:['Отп','cU']};
 const BG=['1.jpg.JPG','2.jpg .JPG','3.jpg.JPG','4.jpg.JPG','5.jpg.JPG','6.jpg.WEBP','7.jpg.JPG','8.jpg.JPG','9.jpg.JPG','10.jpg.JPG','11.jpg.WEBP','12.jpg.JPG'];
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
