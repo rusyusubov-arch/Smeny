@@ -236,6 +236,9 @@ const M={D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки'
 const BG=['1.jpg.JPG','2.jpg .JPG','3.jpg.JPG','4.jpg.JPG','5.jpg.JPG','6.jpg.WEBP','7.jpg.JPG','8.jpg.JPG','9.jpg.JPG','10.jpg.JPG','11.jpg.WEBP','12.jpg.JPG'];
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
 if(!st.o)st.o={};if(!st.r)st.r=200;
+let cleaned=false;
+Object.keys(st.o).forEach(k=>{if(Number(st.o[k]||0)>0&&st.s[k]==='V'){delete st.s[k];cleaned=true;}});
+if(cleaned)localStorage.setItem('sm_ok',JSON.stringify(st));
 let dk=localStorage.getItem('sm_th')?localStorage.getItem('sm_th')==='1':true;
 let cd=new Date(),sk='',pt=['S','V','V','V'],vacMode=false,vacStart=null,tx=0,ty=0,swiping=false,animLock=false;
 const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -261,7 +264,9 @@ function rn(){
   let d1=0,d2=0,d3=0,oh=0;
   for(let i=0;i<so;i++)gr.innerHTML+='<div class="cl e"></div>';
   for(let d=1;d<=dm;d++){
-    const k=fk(y,m,d),tp=st.s[k],no=st.n[k],ov=Number(st.o[k]||0);
+    const k=fk(y,m,d),no=st.n[k],ov=Number(st.o[k]||0);
+    if(ov>0&&st.s[k]==='V'){delete st.s[k];sv();}
+    const tp=st.s[k];
     if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;oh+=ov;
     const tint=tp&&M[tp]?' tint-'+tp:(ov>0?' tint-OT':'');
     const c=document.createElement('div');c.className='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'')+tint;
@@ -323,7 +328,18 @@ document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
   }
   sv();rn();cm('m1');
 });
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{haptic('medium');b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];sv();rn();cm('m1');});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  haptic('medium');
+  const t=b.dataset.t;
+  if(t==='V'&&Number(st.o[sk]||0)>0){
+    delete st.s[sk];
+  }else if(t){
+    st.s[sk]=t;
+  }else{
+    delete st.s[sk];
+  }
+  sv();rn();cm('m1');
+});
 sn.onclick=()=>{haptic('ok');nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1');};
 const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{haptic('light');pt.splice(i,1);rp()};cp.appendChild(e)})};
 const as=t=>{haptic('light');pt.push(t);rp()};
