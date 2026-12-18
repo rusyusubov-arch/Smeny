@@ -6,21 +6,24 @@
 <style>
 :root{--bg:#fff;--sec:#f4f4f5;--txt:#18181b;--mut:#71717a;--acc:#2563eb;--brd:rgba(128,128,128,.2)}
 *{box-sizing:border-box;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:12px 12px 80px;background:var(--bg);color:var(--txt)}
+body{margin:0;padding:12px 12px 84px;background:var(--bg);color:var(--txt)}
 .top,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .box{background:var(--sec);border-radius:14px;padding:12px;margin-bottom:10px}
 .nav{border:1px solid var(--brd);background:var(--sec);border-radius:10px;width:36px;height:36px;font-size:18px}
 .st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.st div{background:var(--bg);padding:8px 4px;border-radius:10px}
-.st b{display:block;font-size:16px}.st span{font-size:11px;color:var(--mut)}
+.st div,.ot-bar div{background:var(--bg);padding:8px 4px;border-radius:10px}
+.st b,.ot-bar b{display:block;font-size:16px}.st span,.ot-bar span{font-size:11px;color:var(--mut)}
+.ot-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;margin-top:6px}
 .wk,.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .wk{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
-.cl{aspect-ratio:1/1.15;border-radius:10px;background:var(--bg);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px;position:relative}
+.cl{aspect-ratio:1/1.25;border-radius:10px;background:var(--bg);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px;position:relative}
 .cl.e{border:0;background:0}.cl.td{outline:2px solid var(--acc);outline-offset:-2px}
-.tg{font-size:10px;font-weight:700;padding:1px 4px;border-radius:5px;width:90%}
-.dt{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;line-height:1.2}
+.ot-tg{font-size:9px;font-weight:700;padding:1px 3px;border-radius:4px;width:92%;background:#e0e7ff;color:#3730a3;line-height:1.1}
+.dt{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 .cD{background:#fef08a;color:#854d0e}.cN{background:#c7d2fe;color:#1e3a8a}.cS{background:#fecaca;color:#991b1b}
 .cO{background:#fed7aa;color:#9a3412}.cV{background:#dcfce7;color:#166534}.cU{background:#f3e8ff;color:#6b21a8}
+.cOT{background:#e0e7ff;color:#3730a3}
 .bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--brd)}
 .bt{width:100%;padding:12px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--acc);color:#fff}
 .bt.s{background:var(--sec);color:var(--txt)}
@@ -29,6 +32,10 @@ body{margin:0;padding:12px 12px 80px;background:var(--bg);color:var(--txt)}
 .bg.on{display:flex}.md{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:90vh;overflow-y:auto}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .op div{padding:11px;border-radius:10px;border:1px solid var(--brd);text-align:center;font-weight:600}
+.ot-sub{display:none;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;padding:8px;background:var(--sec);border-radius:12px}
+.ot-sub.on{display:grid}
+.ot-btn{padding:10px 4px;border-radius:8px;border:0;background:#fff;color:#3730a3;font-weight:700;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ot-btn.act{background:#3730a3;color:#fff}
 input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sec);margin:6px 0 10px;font-size:14px}
 .cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:var(--sec);border-radius:10px;margin:6px 0}
 .ch{padding:6px 9px;border-radius:7px;border:0;font-size:12px;font-weight:700}
@@ -37,14 +44,48 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 </head>
 <body>
 <div class="top" style="margin-bottom:10px"><button class="nav" id="pv">‹</button><b id="mt" style="font-size:18px;text-transform:capitalize"></b><button class="nav" id="nx">›</button></div>
-<div class="box st"><div><b id="sD">0</b><span>День</span></div><div><b id="sN">0</b><span>Ночь</span></div><div><b id="sS">0</b><span>Сутки</span></div><div><b id="sT">0</b><span>Всего</span></div></div>
+
+<div class="box">
+  <div class="st">
+    <div><b id="sD">0</b><span>День</span></div>
+    <div><b id="sN">0</b><span>Ночь</span></div>
+    <div><b id="sS">0</b><span>Сутки</span></div>
+    <div><b id="sT">0</b><span>Всего</span></div>
+  </div>
+  <div class="ot-bar">
+    <div><b id="sOH" style="color:#3730a3">0 ч</b><span>Переработка</span></div>
+    <div><b id="sOP" style="color:#15803d">0 ₽</b><span>Доход за перераб.</span></div>
+  </div>
+</div>
+
 <div class="box"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="gr" id="gr"></div></div>
+
 <div class="bar"><button class="bt" id="oc">Автозаполнение и сброс</button></div>
 
-<div class="bg" id="m1"><div class="md"><b id="dT"></b><div class="op"><div class="cD" data-t="D">День</div><div class="cN" data-t="N">Ночь</div><div class="cS" data-t="S">Сутки</div><div class="cO" data-t="O">Отсыпной</div><div class="cV" data-t="V">Выходной</div><div class="cU" data-t="U">Отпуск</div><div data-t="" style="grid-column:span 2">Очистить день</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
-
+<div class="bg" id="m1"><div class="md">
+  <b id="dT" style="font-size:17px"></b>
+  <div class="op">
+    <div class="cD" data-t="D">День</div>
+    <div class="cN" data-t="N">Ночь</div>
+    <div class="cS" data-t="S">Сутки</div>
+    <div class="cO" data-t="O">Отсыпной</div>
+    <div class="cV" data-t="V">Выходной</div>
+    <div class="cU" data-t="U">Отпуск</div>
+    <div class="cOT" id="otToggle" style="grid-column:span 2">Переработка ▾</div>
+  </div>
+  <div class="ot-sub" id="otSub">
+    <button class="ot-btn" data-ot="8">8 ч</button>
+    <button class="ot-btn" data-ot="12">12 ч</button>
+    <button class="ot-btn" data-ot="16">16 ч</button>
+    <button class="ot-btn" data-ot="24">24 ч</button>
+    <button class="ot-btn" data-ot="0" style="grid-column:span 4;background:#fee2e2;color:#b91c1c;margin-top:2px">Убрать переработку</button>
+  </div>
+  <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div>
+  <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
+  <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div>
+</div></div>
 <div class="bg" id="m2"><div class="md">
-  <b>Цикл смен</b>
+  <b>Цикл смен и ставка</b>
   <span class="lbl">1. Соберите шаблон (нажмите на плашку внутри, чтобы удалить):</span>
   <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
     <button class="ch cD" onclick="as('D')">+День</button>
@@ -59,6 +100,8 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
   <input type="date" id="sd">
   <span class="lbl">3. Период заполнения:</span>
   <select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select>
+  <span class="lbl">4. Ставка переработки за 1 час (₽) (8 ч = 1600 ₽ → 200 ₽/ч):</span>
+  <input type="number" id="rt" value="200">
   <div class="row">
     <button class="bt s" onclick="cm('m2')">Отмена</button>
     <button class="bt" id="ac">Заполнить</button>
@@ -68,33 +111,78 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 
 <script>
 const M={D:['День','cD'],N:['Ночь','cN'],S:['Сутки','cS'],O:['Отсып','cO'],V:['Вых','cV'],U:['Отп','cU']};
-let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{}}'),cd=new Date(),sk='',pt=['S','V','V','V'];
+let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
+if(!st.o)st.o={};if(!st.r)st.r=200;
+let cd=new Date(),sk='',pt=['S','V','V','V'];
 const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const sv=()=>localStorage.setItem('sm_ok',JSON.stringify(st));
 const cm=i=>document.getElementById(i).classList.remove('on');
+
 function rn(){
   const y=cd.getFullYear(),m=cd.getMonth(),mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   mt.textContent=`${mn[m]} ${y}`;gr.innerHTML='';
   const fd=new Date(y,m,1).getDay(),so=fd===0?6:fd-1,dm=new Date(y,m+1,0).getDate(),t=new Date(),tk=fk(t.getFullYear(),t.getMonth(),t.getDate());
-  let d1=0,d2=0,d3=0;
+  let d1=0,d2=0,d3=0,oh=0;
   for(let i=0;i<so;i++)gr.innerHTML+='<div class="cl e"></div>';
   for(let d=1;d<=dm;d++){
-    const k=fk(y,m,d),tp=st.s[k],no=st.n[k];
+    const k=fk(y,m,d),tp=st.s[k],no=st.n[k],ov=Number(st.o[k]||0);
     if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;
+    oh+=ov;
     const c=document.createElement('div');c.className='cl'+(k===tk?' td':'');
-    c.innerHTML=`<b style="font-size:13px">${d}</b>`+(tp&&M[tp]?`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`:'')+(no?'<i class="dt"></i>':'');
-    c.onclick=()=>{sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';m1.classList.add('on')};
+    let inner=`<b style="font-size:12px">${d}</b>`;
+    if(tp&&M[tp])inner+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
+    if(ov>0)inner+=`<span class="ot-tg">+${ov}ч</span>`;
+    if(no)inner+=`<i class="dt"></i>`;
+    c.innerHTML=inner;
+    c.onclick=()=>{
+      sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';
+      otSub.classList.toggle('on',Boolean(st.o[k]));
+      document.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('act',Number(b.dataset.ot)===Number(st.o[k]||0)&&Number(b.dataset.ot)>0));
+      m1.classList.add('on');
+    };
     gr.appendChild(c);
   }
   sD.textContent=d1;sN.textContent=d2;sS.textContent=d3;sT.textContent=d1+d2+d3;
+  sOH.textContent=`${oh} ч`;
+  sOP.textContent=`${(oh*Number(st.r||200)).toLocaleString('ru-RU')} ₽`;
 }
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];sv();rn();cm('m1')});
-sn.onclick=()=>{nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1')};
+
+otToggle.onclick=()=>otSub.classList.toggle('on');
+
+document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
+  const h=Number(b.dataset.ot);
+  if(h>0)st.o[sk]=h;else delete st.o[sk];
+  sv();rn();cm('m1');
+});
+
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  b.dataset.t?st.s[sk]=b.dataset.t:delete st.s[sk];
+  sv();rn();cm('m1');
+});
+
+sn.onclick=()=>{
+  nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];
+  sv();rn();cm('m1');
+};
+
 const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст — добавьте смены кнопками выше</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{pt.splice(i,1);rp()};cp.appendChild(e)})};
 const as=t=>{pt.push(t);rp()};
-oc.onclick=()=>{const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());rp();m2.classList.add('on')};
-ac.onclick=()=>{if(!pt.length||!sd.value)return;const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length]}sv();rn();cm('m2')};
-rs.onclick=()=>{if(confirm('Точно удалить все смены и заметки из календаря?')){st={s:{},n:{}};sv();rn();cm('m2')}};
+
+oc.onclick=()=>{
+  const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());
+  rt.value=st.r||200;rp();m2.classList.add('on');
+};
+
+ac.onclick=()=>{
+  st.r=Number(rt.value)||200;
+  if(pt.length&&sd.value){
+    const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);
+    for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length]}
+  }
+  sv();rn();cm('m2');
+};
+
+rs.onclick=()=>{if(confirm('Точно удалить все смены, переработки и заметки из календаря?')){st={s:{},n:{},o:{},r:st.r||200};sv();rn();cm('m2')}};
 pv.onclick=()=>{cd.setMonth(cd.getMonth()-1);rn()};nx.onclick=()=>{cd.setMonth(cd.getMonth()+1);rn()};rn();
 </script>
 </body>
