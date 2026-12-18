@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Заметки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#f4f4f5;--card:#ffffff;--txt:#09090b;--mut:#71717a;
+  --acc:#2563eb;--brd:rgba(0,0,0,.08);--del-bg:#fee2e2;--del-txt:#b91c1c;
+  --pin-bg:#fef08a;--pin-txt:#854d0e;--spring:cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.dk{
+  --bg:#09090b;--card:#18181b;--txt:#ffffff;--mut:#a1a1aa;
+  --acc:#60a5fa;--brd:rgba(255,255,255,.12);--del-bg:#450a0a;--del-txt:#fca5a5;
+  --pin-bg:rgba(250,204,21,.2);--pin-txt:#fde047;
+}
+*{
+  box-sizing:border-box;
+  font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+html,body{margin:0;padding:0;overflow-x:hidden;overscroll-behavior:none;background:var(--bg);color:var(--txt)}
+body{padding:14px 14px calc(86px + env(safe-area-inset-bottom));min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em}
+.nav{
+  border:1px solid var(--brd);background:var(--card);color:var(--txt);
+  border-radius:13px;width:38px;height:38px;font-size:16px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.search-box{position:relative;margin-bottom:12px}
+.search-box input{
+  width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--brd);
+  background:var(--card);color:var(--txt);font-size:15px;outline:none;
+}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{
+  background:var(--card);border:1px solid var(--brd);border-radius:16px;
+  padding:13px 14px;position:relative;
+  transition:transform .2s var(--spring), opacity .18s ease;
+}
+.card:active{transform:scale(0.97)}
+.card.pinned{border-color:var(--acc)}
+.c-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
+.c-title{font-size:16px;font-weight:700;line-height:1.25;word-break:break-word}
+.c-pin{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--pin-bg);color:var(--pin-txt);flex-shrink:0}
+.c-body{
+  font-size:14px;color:var(--mut);line-height:1.4;white-space:pre-wrap;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:break-word;
+}
+.c-date{font-size:11px;color:var(--mut);margin-top:8px;opacity:.75;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:48px 20px;font-size:15px;line-height:1.5}
+.bar{
+  position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:var(--bg);border-top:1px solid var(--brd);z-index:5;
+}
+.bt{
+  width:100%;padding:13px;border:0;border-radius:14px;font-size:16px;font-weight:700;
+  background:var(--acc);color:#fff;transition:transform .2s var(--spring);
+}
+.bt:active{transform:scale(0.96)}
+.bt.s{background:var(--card);color:var(--txt);border:1px solid var(--brd)}
+.bt.d{background:var(--del-bg);color:var(--del-txt)}
+.bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:flex-end;z-index:9;
+  display:flex;opacity:0;pointer-events:none;transition:opacity .24s ease;
+}
+.bg.on{opacity:1;pointer-events:auto}
+.md{
+  background:var(--bg);color:var(--txt);width:100%;height:88vh;border-radius:22px 22px 0 0;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .32s var(--spring);
+}
+.bg.on .md{transform:translateY(0)}
+.md-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.md input{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--brd);
+  background:var(--card);color:var(--txt);font-size:17px;font-weight:700;margin-bottom:8px;outline:none;
+}
+.md textarea{
+  width:100%;flex:1;padding:12px;border-radius:12px;border:1px solid var(--brd);
+  background:var(--card);color:var(--txt);font-size:15px;line-height:1.45;resize:none;outline:none;margin-bottom:10px;
+}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act-row{display:flex;gap:8px}
+.ic-btn{
+  padding:8px 12px;border-radius:11px;border:1px solid var(--brd);background:var(--card);
+  color:var(--txt);font-size:13px;font-weight:700;
+}
+.ic-btn.on{background:var(--pin-bg);color:var(--pin-txt);border-color:transparent}
+.ic-btn.del{background:var(--del-bg);color:var(--del-txt);border-color:transparent}
+#gateBox{position:fixed;inset:0;background:var(--bg,#09090b);z-index:99;display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center}
+#gateBox.unlocked{display:none}
+#gateBox input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(128,128,128,.3);background:rgba(128,128,128,.12);color:var(--txt);margin:8px 0 12px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="gateBox">
+  <b style="font-size:20px;margin-bottom:10px">Эксклюзивно для кротов</b>
+  <input id="pinField" placeholder="Код доступа" style="text-align:center;text-transform:uppercase;font-weight:700;letter-spacing:2px">
+  <button class="bt" id="loginBtn">Войти</button>
+  <span id="errLabel" style="color:#fca5a5;margin-top:10px;font-size:13px;font-weight:600"></span>
+</div>
+
+<div class="top">
+  <h1>📝 Заметки</h1>
+  <button class="nav" id="thBtn">☀️</button>
+</div>
+
+<div class="search-box">
+  <input id="q" placeholder="Поиск по заметкам...">
+</div>
+
+<div class="list" id="list"></div>
+
+<div class="bar">
+  <button class="bt" id="addBtn">+ Новая заметка</button>
+</div>
+
+<div class="bg" id="ed">
+  <div class="md">
+    <div class="md-top">
+      <div class="act-row">
+        <button class="ic-btn" id="pinBtn">📌 Закрепить</button>
+        <button class="ic-btn" id="copyBtn">📋 Копия</button>
+      </div>
+      <button class="ic-btn del" id="delBtn">Удалить</button>
+    </div>
+    <input id="nTitle" placeholder="Заголовок...">
+    <textarea id="nBody" placeholder="Текст заметки..."></textarea>
+    <div class="row">
+      <button class="bt s" id="closeBtn">Закрыть</button>
+      <button class="bt" id="saveBtn">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbwP7ciWMYmJTwo1el1TtyyMjRDvqHBfpUN02e6pDPqnoPClMkNyKoAC1mkqqGX8rDxfcA/exec';
+const tg=window.Telegram&&window.Telegram.WebApp;
+function lockTg(){
+  if(!tg)return;
+  try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}
+}
+lockTg();setTimeout(lockTg,300);
+if(tg&&tg.onEvent)tg.onEvent('viewportChanged',lockTg);
+
+const haptic=(t='light')=>{
+  try{
+    if(tg&&tg.HapticFeedback){
+      if(t==='ok'||t==='err')tg.HapticFeedback.notificationOccurred(t==='ok'?'success':'error');
+      else tg.HapticFeedback.impactOccurred(t);
+    }
+  }catch(e){}
+};
+
+const getUid=()=>{
+  if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)return String(tg.initDataUnsafe.user.id);
+  let loc=localStorage.getItem('smeny_dev');
+  if(!loc){loc='DEV_'+Math.random().toString(36).slice(2,10);localStorage.setItem('smeny_dev',loc);}
+  return loc;
+};
+const getUname=()=>{
+  if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user){
+    const u=tg.initDataUnsafe.user;
+    return [u.first_name,u.last_name,u.username?'@'+u.username:''].filter(Boolean).join(' ');
+  }
+  return 'Browser';
+};
+
+async function verifyCode(raw,silent){
+  const k=(raw||'').trim().toUpperCase();
+  if(!k)return false;
+  if(!silent){haptic('medium');loginBtn.disabled=true;loginBtn.textContent='Проверка...';errLabel.textContent='';}
+  try{
+    const url=`${API_URL}?code=${encodeURIComponent(k)}&uid=${encodeURIComponent(getUid())}&name=${encodeURIComponent(getUname())}`;
+    const res=await fetch(url);
+    const ans=(await res.text()).trim();
+    if(ans==='OK'){
+      if(!silent)haptic('ok');
+      localStorage.setItem('smeny_pin_v2',k);
+      gateBox.classList.add('unlocked');
+      lockTg();
+      return true;
+    }
+    localStorage.removeItem('smeny_pin_v2');
+    gateBox.classList.remove('unlocked');
+    if(!silent){
+      haptic('err');
+      errLabel.textContent=ans==='USED'?'Код уже использован другим пользователем':(ans==='INVALID'?'Неверный код доступа':'Ошибка ('+ans+')');
+    }
+    return false;
+  }catch(e){
+    if(silent&&localStorage.getItem('smeny_pin_v2')===k){gateBox.classList.add('unlocked');return true;}
+    if(!silent){haptic('err');errLabel.textContent='Нет связи с сервером';}
+    return false;
+  }finally{
+    if(!silent){loginBtn.disabled=false;loginBtn.textContent='Войти';}
+  }
+}
+
+const savedCode=localStorage.getItem('smeny_pin_v2');
+if(savedCode){gateBox.classList.add('unlocked');verifyCode(savedCode,true);}
+loginBtn.onclick=()=>verifyCode(pinField.value,false);
+pinField.onkeydown=e=>{if(e.key==='Enter')loginBtn.click()};
+
+let dk=localStorage.getItem('sm_th')?localStorage.getItem('sm_th')==='1':true;
+let notes=JSON.parse(localStorage.getItem('sm_notes_v1')||'[]');
+let curId=null,curPin=false;
+
+const sv=()=>localStorage.setItem('sm_notes_v1',JSON.stringify(notes));
+function updTh(){
+  document.body.classList.toggle('dk',dk);
+  thBtn.textContent=dk?'☀️':'🌙';
+  localStorage.setItem('sm_th',dk?'1':'0');
+}
+thBtn.onclick=()=>{haptic('light');dk=!dk;updTh();};
+
+function fmtDate(ts){
+  const d=new Date(ts);
+  return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' в '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+}
+
+function render(){
+  const term=(q.value||'').trim().toLowerCase();
+  list.innerHTML='';
+  const sorted=[...notes].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);
+  const filtered=term?sorted.filter(n=>(n.t||'').toLowerCase().includes(term)||(n.b||'').toLowerCase().includes(term)):sorted;
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty">${term?'Ничего не найдено':'Заметок пока нет.<br>Нажмите <b>+ Новая заметка</b> внизу.'}</div>`;
+    return;
+  }
+  filtered.forEach(n=>{
+    const el=document.createElement('div');
+    el.className='card'+(n.pin?' pinned':'');
+    el.innerHTML=`
+      <div class="c-head">
+        <div class="c-title">${esc(n.t||'Без заголовка')}</div>
+        ${n.pin?'<span class="c-pin">📌 Закреплено</span>':''}
+      </div>
+      ${n.b?`<div class="c-body">${esc(n.b)}</div>`:''}
+      <div class="c-date">${fmtDate(n.ts)}</div>
+    `;
+    el.onclick=()=>openEditor(n.id);
+    list.appendChild(el);
+  });
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function openEditor(id){
+  haptic('light');
+  curId=id;
+  if(id){
+    const n=notes.find(x=>x.id===id);
+    nTitle.value=n?n.t:'';
+    nBody.value=n?n.b:'';
+    curPin=Boolean(n&&n.pin);
+    delBtn.style.display='block';
+  }else{
+    nTitle.value='';
+    nBody.value='';
+    curPin=false;
+    delBtn.style.display='none';
+  }
+  updPinBtn();
+  ed.classList.add('on');
+}
+
+function updPinBtn(){
+  pinBtn.classList.toggle('on',curPin);
+  pinBtn.textContent=curPin?'📌 Закреплено':'📌 Закрепить';
+}
+
+pinBtn.onclick=()=>{haptic('light');curPin=!curPin;updPinBtn();};
+
+copyBtn.onclick=()=>{
+  const txt=[nTitle.value.trim(),nBody.value.trim()].filter(Boolean).join('\n\n');
+  if(!txt)return;
+  navigator.clipboard.writeText(txt).then(()=>{
+    haptic('ok');
+    copyBtn.textContent='✅ Скопировано';
+    setTimeout(()=>copyBtn.textContent='📋 Копия',1500);
+  });
+};
+
+delBtn.onclick=()=>{
+  if(!curId)return;
+  haptic('err');
+  if(confirm('Удалить эту заметку?')){
+    notes=notes.filter(x=>x.id!==curId);
+    sv();render();ed.classList.remove('on');
+  }
+};
+
+saveBtn.onclick=()=>{
+  const t=nTitle.value.trim();
+  const b=nBody.value.trim();
+  if(!t&&!b){ed.classList.remove('on');return;}
+  haptic('ok');
+  if(curId){
+    const n=notes.find(x=>x.id===curId);
+    if(n){n.t=t;n.b=b;n.pin=curPin;n.ts=Date.now();}
+  }else{
+    notes.push({id:'N_'+Date.now(),t,b,pin:curPin,ts:Date.now()});
+  }
+  sv();render();ed.classList.remove('on');
+};
+
+closeBtn.onclick=()=>{haptic('light');ed.classList.remove('on');};
+addBtn.onclick=()=>openEditor(null);
+q.oninput=render;
+ed.onclick=e=>{if(e.target===ed)ed.classList.remove('on');};
+
+updTh();
+render();
+</script>
+</body>
+</html>
