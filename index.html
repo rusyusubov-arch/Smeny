@@ -9,21 +9,21 @@
 :root{
   --bg:#fff;--sec:rgba(255,255,255,.24);--cell:rgba(255,255,255,.34);--txt:#09090b;--mut:#18181b;
   --acc:#2563eb;--brd:rgba(255,255,255,.48);--sel:rgba(243,232,255,.82);--vh-bg:rgba(243,232,255,.86);
-  --vh-txt:#6b21a8;--ot-bg:rgba(224,231,255,.92);--ot-txt:#3730a3;--del-bg:#fee2e2;--del-txt:#b91c1c;
+  --vh-txt:#6b21a8;--ot-bg:rgba(224,231,255,.9);--ot-txt:#3730a3;--del-bg:#fee2e2;--del-txt:#b91c1c;
   --inc:#15803d;--ov:rgba(255,255,255,.04);--sh:0 1px 2px rgba(255,255,255,.85);
   --spring:cubic-bezier(0.22, 1, 0.36, 1);
   --bg-D:rgba(254,240,138,.42);--bg-N:rgba(199,210,254,.42);--bg-S:rgba(254,202,202,.42);
-  --bg-O:rgba(254,215,170,.42);--bg-V:rgba(220,252,231,.42);--bg-U:rgba(243,232,255,.42);
-  --bg-OT:rgba(224,231,255,.46);
+  --bg-O:rgba(254,215,170,.42);--bg-V:rgba(220,252,231,.42);--bg-U:rgba(243,232,255,.45);
+  --bg-OT:rgba(224,231,255,.48);
 }
 body.dk{
   --bg:#09090b;--sec:rgba(15,15,20,.28);--cell:rgba(15,15,20,.36);--txt:#ffffff;--mut:#f4f4f5;
   --acc:#60a5fa;--brd:rgba(255,255,255,.22);--sel:rgba(88,28,135,.68);--vh-bg:rgba(59,7,100,.82);
-  --vh-txt:#e9d5ff;--ot-bg:rgba(30,27,75,.92);--ot-txt:#c7d2fe;--del-bg:#450a0a;--del-txt:#fca5a5;
+  --vh-txt:#e9d5ff;--ot-bg:rgba(30,27,75,.88);--ot-txt:#c7d2fe;--del-bg:#450a0a;--del-txt:#fca5a5;
   --inc:#4ade80;--ov:rgba(0,0,0,.16);--sh:0 1px 3px rgba(0,0,0,.92);
-  --bg-D:rgba(250,204,21,.22);--bg-N:rgba(129,140,248,.24);--bg-S:rgba(248,113,113,.24);
-  --bg-O:rgba(251,146,60,.22);--bg-V:rgba(74,222,128,.2);--bg-U:rgba(192,132,252,.24);
-  --bg-OT:rgba(99,102,241,.28);
+  --bg-D:rgba(250,204,21,.22);--bg-N:rgba(99,102,241,.24);--bg-S:rgba(239,68,68,.24);
+  --bg-O:rgba(249,115,22,.22);--bg-V:rgba(34,197,94,.20);--bg-U:rgba(168,85,247,.24);
+  --bg-OT:rgba(79,70,229,.28);
 }
 *{
   box-sizing:border-box;
@@ -79,7 +79,8 @@ body{
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;
   padding:4px 2px;position:relative;user-select:none;
 }
-.cl>b{text-shadow:var(--sh);font-weight:700;font-size:13px;line-height:1.1}
+.cl>b{text-shadow:var(--sh);font-weight:700;line-height:1}
+.cl-ico{font-size:14px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .cl.e{border:0;background:0;pointer-events:none}
 .cl.td{outline:2px solid var(--acc);outline-offset:-2px}
 .cl.sel{outline:2.5px solid #a855f7;outline-offset:-2px;background:var(--sel)}
@@ -90,10 +91,8 @@ body{
 .cl.tint-V{background:var(--bg-V)}
 .cl.tint-U{background:var(--bg-U)}
 .cl.tint-OT{background:var(--bg-OT)}
-.ic{font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-.tg-box{display:flex;flex-direction:column;gap:2px;width:92%}
-.tg{font-size:9px;font-weight:700;padding:1.5px 2px;border-radius:6px;width:100%;line-height:1.15}
-.ot-tg{font-size:9px;font-weight:700;padding:1.5px 2px;border-radius:6px;width:100%;background:var(--ot-bg);color:var(--ot-txt);line-height:1.15}
+.tg{font-size:9px;font-weight:700;padding:1.5px 3px;border-radius:6px;width:92%;line-height:1.15}
+.ot-tg{font-size:9px;font-weight:700;padding:1.5px 2px;border-radius:6px;width:92%;background:var(--ot-bg);color:var(--ot-txt);line-height:1.15}
 .dt{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 .cD{background:#fef08a;color:#854d0e}.cN{background:#c7d2fe;color:#1e3a8a}.cS{background:#fecaca;color:#991b1b}
 .cO{background:#fed7aa;color:#9a3412}.cV{background:#dcfce7;color:#166534}.cU{background:#f3e8ff;color:#6b21a8}
@@ -139,21 +138,17 @@ input,select,textarea{
 .cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:rgba(128,128,128,.1);border-radius:11px;margin:6px 0}
 .ch{padding:6px 9px;border-radius:8px;border:0;font-size:12px;font-weight:700}
 .lbl{font-size:12px;color:var(--mut);margin-top:8px;display:block;font-weight:600}
-#gateBox{position:fixed;inset:0;background:var(--bg,#09090b);z-index:99;display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center}
-#gateBox.unlocked{display:none}
 </style>
 </head>
 <body>
-<div id="gateBox"><b style="font-size:20px;margin-bottom:10px">Эксклюзивно для кротов</b><input id="pinField" placeholder="Код доступа" style="text-align:center;text-transform:uppercase;font-weight:700;letter-spacing:2px"><button class="bt" id="loginBtn">Войти</button><span id="errLabel" style="color:#fca5a5;margin-top:10px;font-size:13px;font-weight:600"></span></div>
 <div class="top-grid"><div style="display:flex;justify-content:flex-start"><button class="nav" id="pv">‹</button></div><div id="mtWrap" style="text-align:center;cursor:pointer;background:var(--sec);border:1px solid var(--brd);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:6px 14px;border-radius:13px;text-shadow:var(--sh);white-space:nowrap"><b id="mt" style="font-size:17px;font-weight:700;text-transform:capitalize;display:block"></b><span id="tdHint" style="font-size:10px;color:var(--acc);display:none;font-weight:600">Нажмите для возврата в сегодня</span></div><div style="display:flex;justify-content:flex-end;gap:6px"><button class="nav" id="thBtn" style="font-size:15px">☀️</button><button class="nav" id="nx">›</button></div></div>
 <div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
 <div class="box"><div class="st"><div><b id="sD">0</b><span>День</span></div><div><b id="sN">0</b><span>Ночь</span></div><div><b id="sS">0</b><span>Сутки</span></div><div><b id="sT">0</b><span>Всего</span></div></div><div class="ot-bar"><div><b id="sOH" style="color:var(--ot-txt)">0 ч (0 ДДО)</b><span>Усиления</span></div><div><b id="sOP" style="color:var(--inc)">0 ₽</b><span>Доход за усиления</span></div></div></div>
 <div class="box" id="calBox"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div id="grWrap"><div class="gr" id="gr"></div></div></div>
 <div class="bar"><button class="bt v" id="vacBtn">Отпуск</button><button class="bt" id="oc">Меню</button></div>
-<div class="bg" id="m1"><div class="md"><b id="dT" style="font-size:18px"></b><div class="op"><div class="cD" data-t="D">☀️ День</div><div class="cN" data-t="N">🌙 Ночь</div><div class="cS" data-t="S">🔥 Сутки</div><div class="cO" data-t="O">💤 Отсыпной</div><div class="cV" data-t="V">🏠 Выходной</div><div class="cU" data-t="U">🌴 Отпуск</div><div class="cOT" id="otToggle" style="grid-column:span 2">🪖 Усиления ▾</div></div><div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="8">🪖 8 ч<span>1 ДДО</span></button><button class="ot-btn" data-ot="12">🪖 12 ч<span>1.5 ДДО</span></button><button class="ot-btn" data-ot="16">🪖 16 ч<span>2 ДДО</span></button><button class="ot-btn w3" data-ot="20">🪖 20 ч<span>2.5 ДДО</span></button><button class="ot-btn w3" data-ot="24">🪖 24 ч<span>3 ДДО</span></button><button class="ot-btn del" data-ot="0">Убрать усиление</button></div><div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
+<div class="bg" id="m1"><div class="md"><b id="dT" style="font-size:18px"></b><div class="op"><div class="cD" data-t="D">☀️ День</div><div class="cN" data-t="N">🌙 Ночь</div><div class="cS" data-t="S">🔥 Сутки</div><div class="cO" data-t="O">💤 Отсыпной</div><div class="cV" data-t="V">🏠 Выходной</div><div class="cU" data-t="U">🌴 Отпуск</div><div class="cOT" id="otToggle" style="grid-column:span 2">🪖 Усиления ▾</div></div><div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="8">8 ч<span>1 ДДО</span></button><button class="ot-btn" data-ot="12">12 ч<span>1.5 ДДО</span></button><button class="ot-btn" data-ot="16">16 ч<span>2 ДДО</span></button><button class="ot-btn w3" data-ot="20">20 ч<span>2.5 ДДО</span></button><button class="ot-btn w3" data-ot="24">24 ч<span>3 ДДО</span></button><button class="ot-btn del" data-ot="0">Убрать усиление</button></div><div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить смену</div></div><textarea id="nt" rows="2" placeholder="Заметка..."></textarea><div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div></div></div>
 <div class="bg" id="m2"><div class="md"><b style="font-size:18px">Цикл смен и ставка</b><span class="lbl">1. Соберите шаблон (нажмите, чтобы удалить):</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="ch cD" onclick="as('D')">+День</button><button class="ch cN" onclick="as('N')">+Ночь</button><button class="ch cS" onclick="as('S')">+Сутки</button><button class="ch cO" onclick="as('O')">+Отсып</button><button class="ch cV" onclick="as('V')">+Вых</button></div><div class="cb" id="cp"></div><button class="bt s" style="padding:8px;font-size:12px;margin-bottom:6px" onclick="pt=[];rp();haptic('light')">Очистить шаблон</button><span class="lbl">2. Дата начала цикла:</span><input type="date" id="sd"><span class="lbl">3. Период заполнения:</span><select id="dc"><option value="30">30 дней</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select><span class="lbl">4. Ставка усиления за 1 ч (₽):</span><input type="number" id="rt" value="200"><div class="row"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Заполнить</button></div><button class="bt d" id="rs">Очистить весь календарь</button></div></div>
 <script>
-const API_URL='https://script.google.com/macros/s/AKfycbwP7ciWMYmJTwo1el1TtyyMjRDvqHBfpUN02e6pDPqnoPClMkNyKoAC1mkqqGX8rDxfcA/exec';
 const tg=window.Telegram&&window.Telegram.WebApp;
 function lockTgWindow(){
   if(!tg)return;
@@ -176,69 +171,24 @@ const haptic=(type='light')=>{
     }
   }catch(e){}
 };
-const getUid=()=>{
-  if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)return String(tg.initDataUnsafe.user.id);
-  let loc=localStorage.getItem('smeny_dev');
-  if(!loc){loc='DEV_'+Math.random().toString(36).slice(2,10);localStorage.setItem('smeny_dev',loc);}
-  return loc;
-};
-const getUname=()=>{
-  if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user){
-    const u=tg.initDataUnsafe.user;
-    return [u.first_name,u.last_name,u.username?'@'+u.username:''].filter(Boolean).join(' ');
-  }
-  return 'Browser';
-};
-async function verifyCode(raw,silent){
-  const k=(raw||'').trim().toUpperCase();
-  if(!k)return false;
-  if(!silent){haptic('medium');loginBtn.disabled=true;loginBtn.textContent='Проверка...';errLabel.textContent='';}
-  try{
-    const url=`${API_URL}?code=${encodeURIComponent(k)}&uid=${encodeURIComponent(getUid())}&name=${encodeURIComponent(getUname())}`;
-    const res=await fetch(url);
-    const ans=(await res.text()).trim();
-    if(ans==='OK'){
-      if(!silent)haptic('ok');
-      localStorage.setItem('smeny_pin_v2',k);
-      gateBox.classList.add('unlocked');
-      lockTgWindow();
-      return true;
-    }
-    localStorage.removeItem('smeny_pin_v2');
-    gateBox.classList.remove('unlocked');
-    if(!silent){
-      haptic('err');
-      if(ans==='USED')errLabel.textContent='Код уже использован другим пользователем';
-      else if(ans==='INVALID')errLabel.textContent='Неверный код доступа';
-      else errLabel.textContent='Ошибка проверки ('+ans+')';
-    }
-    return false;
-  }catch(e){
-    if(silent&&localStorage.getItem('smeny_pin_v2')===k){
-      gateBox.classList.add('unlocked');
-      return true;
-    }
-    if(!silent){haptic('err');errLabel.textContent='Нет связи с сервером проверки';}
-    return false;
-  }finally{
-    if(!silent){loginBtn.disabled=false;loginBtn.textContent='Войти';}
-  }
-}
-const savedCode=localStorage.getItem('smeny_pin_v2');
-if(savedCode){
-  gateBox.classList.add('unlocked');
-  verifyCode(savedCode,true);
-}
-loginBtn.onclick=()=>verifyCode(pinField.value,false);
-pinField.onkeydown=e=>{if(e.key==='Enter')loginBtn.click()};
 
-const M={D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
+const M={
+  D:['День','cD','☀️'],
+  N:['Ночь','cN','🌙'],
+  S:['Сутки','cS','🔥'],
+  O:['Отсып','cO','💤'],
+  V:['Вых','cV','🏠'],
+  U:['Отп','cU','🌴']
+};
 const BG=['1.jpg.JPG','2.jpg .JPG','3.jpg.JPG','4.jpg.JPG','5.jpg.JPG','6.jpg.WEBP','7.jpg.JPG','8.jpg.JPG','9.jpg.JPG','10.jpg.JPG','11.jpg.WEBP','12.jpg.JPG'];
 let st=JSON.parse(localStorage.getItem('sm_ok')||'{"s":{},"n":{},"o":{},"r":200}');
 if(!st.o)st.o={};if(!st.r)st.r=200;
 let cleaned=false;
-Object.keys(st.o).forEach(k=>{if(Number(st.o[k]||0)>0&&st.s[k]){delete st.s[k];cleaned=true;}});
+Object.keys(st.o).forEach(k=>{
+  if(Number(st.o[k]||0)>0&&st.s[k]){delete st.s[k];cleaned=true;}
+});
 if(cleaned)localStorage.setItem('sm_ok',JSON.stringify(st));
+
 let dk=localStorage.getItem('sm_th')?localStorage.getItem('sm_th')==='1':true;
 let cd=new Date(),sk='',pt=['S','V','V','V'],vacMode=false,vacStart=null,tx=0,ty=0,swiping=false,animLock=false;
 const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -268,15 +218,19 @@ function rn(){
     if(ov>0&&st.s[k]){delete st.s[k];sv();}
     const tp=st.s[k];
     if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;oh+=ov;
-    const tint=tp&&M[tp]?' tint-'+tp:(ov>0?' tint-OT':'');
-    const c=document.createElement('div');c.className='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'')+tint;
-    let inner=`<b>${d}</b>`;
-    if(tp&&M[tp])inner+=`<span class="ic">${M[tp][2]}</span>`;
-    else if(ov>0)inner+=`<span class="ic">🪖</span>`;
-    let badges='';
-    if(tp&&M[tp])badges+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
-    if(ov>0)badges+=`<span class="ot-tg">+${ov}ч</span>`;
-    if(badges)inner+=`<div class="tg-box">${badges}</div>`;
+    const c=document.createElement('div');
+    let cls='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'');
+    if(ov>0)cls+=' tint-OT';
+    else if(tp&&M[tp])cls+=` tint-${tp}`;
+    c.className=cls;
+    let inner=`<b style="font-size:13px">${d}</b>`;
+    if(ov>0){
+      inner+=`<span class="cl-ico">🪖</span>`;
+      inner+=`<span class="ot-tg">🪖+${ov}ч</span>`;
+    }else if(tp&&M[tp]){
+      inner+=`<span class="cl-ico">${M[tp][2]}</span>`;
+      inner+=`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
+    }
     if(no)inner+=`<i class="dt"></i>`;
     c.innerHTML=inner;
     c.onclick=()=>{
@@ -320,30 +274,21 @@ otToggle.onclick=()=>{haptic('light');otSub.classList.toggle('on');};
 document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
   haptic('medium');
   const h=Number(b.dataset.ot);
-  if(h>0){
-    st.o[sk]=h;
-    delete st.s[sk];
-  }else{
-    delete st.o[sk];
-  }
+  if(h>0){st.o[sk]=h;delete st.s[sk];}
+  else{delete st.o[sk];}
   sv();rn();cm('m1');
 });
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
   haptic('medium');
-  const t=b.dataset.t;
-  if(t){
-    st.s[sk]=t;
-    delete st.o[sk];
-  }else{
-    delete st.s[sk];
-  }
+  if(b.dataset.t){st.s[sk]=b.dataset.t;delete st.o[sk];}
+  else{delete st.s[sk];delete st.o[sk];}
   sv();rn();cm('m1');
 });
 sn.onclick=()=>{haptic('ok');nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1');};
 const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Шаблон пуст</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{haptic('light');pt.splice(i,1);rp()};cp.appendChild(e)})};
 const as=t=>{haptic('light');pt.push(t);rp()};
 oc.onclick=()=>{haptic('medium');if(vacMode)setVacMode(false);const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());rt.value=st.r||200;rp();m2.classList.add('on');};
-ac.onclick=()=>{haptic('ok');st.r=Number(rt.value)||200;if(pt.length&&sd.value){const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);const k=fk(c.getFullYear(),c.getMonth(),c.getDate());if(Number(st.o[k]||0)>0)delete st.s[k];else st.s[k]=pt[i%pt.length];}}sv();rn();cm('m2');};
+ac.onclick=()=>{haptic('ok');st.r=Number(rt.value)||200;if(pt.length&&sd.value){const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);const k=fk(c.getFullYear(),c.getMonth(),c.getDate());st.s[k]=pt[i%pt.length];delete st.o[k];}}sv();rn();cm('m2');};
 calBox.addEventListener('touchstart',e=>{
   if(animLock)return;
   tx=e.touches[0].clientX;
